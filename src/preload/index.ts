@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import { AppUpdateInfo, ChatMessage, Settings, SystemMessage } from '../typings/types'
+import { AppMessage, AppUpdateInfo, Settings } from '../typings/types'
 
 // Custom APIs for renderer
 const api = {
@@ -16,8 +16,8 @@ const api = {
   setSettings: (settings: Settings): void => {
     ipcRenderer.send('set-settings', settings)
   },
-  onNewMessage: (callback: (message: ChatMessage | SystemMessage) => void): (() => void) => {
-    const handler = (_event: unknown, message: ChatMessage | SystemMessage): void => {
+  onNewMessage: (callback: (message: AppMessage) => void): (() => void) => {
+    const handler = (_event: unknown, message: AppMessage): void => {
       callback(message)
     }
     ipcRenderer.on('new-message', handler)

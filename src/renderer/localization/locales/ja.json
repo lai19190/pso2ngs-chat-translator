@@ -6,7 +6,8 @@
     "errorTranslating": "チャットメッセージの翻訳中にエラーが発生しました",
     "welcomeMessage": "PSO2NGSチャット翻訳ツールへようこそ！",
     "version": "バージョン",
-    "updateAvailable": "アップデートがあります！以下のリンクから最新バージョンをダウンロードしてください"
+    "updateAvailable": "アップデートがあります！以下のリンクから最新バージョンをダウンロードしてください",
+    "stamp": "[スタンプ {{id}}]"
   },
   "Translator": {
     "OpenAI": {

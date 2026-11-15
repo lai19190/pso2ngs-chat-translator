@@ -46,6 +46,10 @@ export function SanitizeChatMessage(chatMessage: string): string {
       }
 
       if (regex.test(chatMessage)) {
+        if (key === 'stampRegex' && chatMessage.replace(regex, '').trim() === '') {
+          continue
+        }
+
         chatMessage = chatMessage.replace(regex, '')
         hasMatch = true
 

@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import { AppUpdateInfo, ChatGroup, ChatMessage, SystemMessage } from '../../typings/types'
+import { AppMessage, AppUpdateInfo, ChatGroup, ChatMessage, StampMessage, SystemMessage } from '../../typings/types'
 import parse from 'html-react-parser'
 import { DOMNode, Element, domToReact } from 'html-react-parser'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +13,7 @@ const chatColorMap = new Map<ChatGroup, string>([
 ])
 
 export type ChatWindowProps = {
-  messages?: (ChatMessage | SystemMessage)[]
+  messages?: AppMessage[]
   hovered: boolean
   transliterationFontClassName: string
   showTransliteration?: boolean
@@ -65,20 +65,35 @@ export default function ChatWindow({
             </>
           )}
         </span>
-        {messages?.map((message: ChatMessage | SystemMessage) => {
-          if (isChatMessage(message)) {
-            return renderChatMessage(message)
-          } else {
-            return renderSystemMessage(message)
-          }
-        })}
+        {messages?.map(renderMessage)}
       </p>
       <div ref={messagesEndRef} />
     </div>
   )
 
-  function isChatMessage(message: ChatMessage | SystemMessage): message is ChatMessage {
-    return 'group' in message && message.group !== undefined
+  function isChatMessage(message: AppMessage): message is ChatMessage {
+    return 'group' in message && 'message' in message
+  }
+
+  function isStampMessage(message: AppMessage): message is StampMessage {
+    return 'type' in message && message.type === 'stamp'
+  }
+
+  function isSystemMessage(message: AppMessage): message is SystemMessage {
+    return !('group' in message)
+  }
+
+  function renderMessage(message: AppMessage): React.ReactElement {
+    if (isChatMessage(message)) {
+      return renderChatMessage(message)
+    }
+    if (isStampMessage(message)) {
+      return renderStampMessage(message)
+    }
+    if (isSystemMessage(message)) {
+      return renderSystemMessage(message)
+    }
+    throw new Error('Unknown message type')
   }
 
   function renderChatMessage(message: ChatMessage): React.ReactElement {
@@ -93,6 +108,16 @@ export default function ChatWindow({
             <span className="border-b-1 border-solid">{parseTransliteration(message.transliteration)}</span>
           </>
         )}
+      </span>
+    )
+  }
+
+  function renderStampMessage(message: StampMessage): React.ReactElement {
+    const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
+    return (
+      <span key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
+        {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
+        <span>{t('Messages.stamp', { id: message.stampId })}</span>
       </span>
     )
   }

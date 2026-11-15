@@ -1,5 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
-import { Settings } from 'src/typings/types'
+import { AppMessage, AppUpdateInfo, Settings } from 'src/typings/types'
 
 declare global {
   interface Window {
@@ -9,7 +9,7 @@ declare global {
       closeWindow: () => void
       getSettings: () => Promise<Settings>
       setSettings: (settings: Settings) => void
-      onNewMessage: (callback: (message: ChatMessage | SystemMessage) => void) => () => void
+      onNewMessage: (callback: (message: AppMessage) => void) => () => void
       translateInputMessage: (message: string) => Promise<string>
       checkUpdate: () => Promise<AppUpdateInfo>
       toggleTranslation: () => Promise<boolean>

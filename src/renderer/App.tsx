@@ -2,14 +2,14 @@ import ChatWindow from './components/ChatWindow'
 import InputWindow from './components/InputWindow'
 import TitleBar from './components/TitleBar'
 import { useState, useEffect, Activity } from 'react'
-import { MainWindowContent, ChatMessage, Settings, SystemMessage, fontSize, AppUpdateInfo } from '../typings/types'
+import { AppMessage, MainWindowContent, Settings, fontSize, AppUpdateInfo } from '../typings/types'
 import SettingsPage from './components/SettingsPage'
 import i18next from 'i18next'
 
 export default function App(): React.ReactElement {
   const [content, setContent] = useState<MainWindowContent>(MainWindowContent.TRANSLATION)
   const [hovered, setHovered] = useState<boolean>(false)
-  const [messages, setMessages] = useState<(ChatMessage | SystemMessage)[]>()
+  const [messages, setMessages] = useState<AppMessage[]>()
   const [settings, setSettings] = useState<Settings>()
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null)
 
@@ -41,7 +41,7 @@ export default function App(): React.ReactElement {
 
   // receive new chat message
   useEffect(() => {
-    const cleanup = window.api.onNewMessage((message: ChatMessage | SystemMessage) => {
+    const cleanup = window.api.onNewMessage((message: AppMessage) => {
       const newMessages = [...(messages ?? []), message]
       // limit array size to 100 for performance
       if (newMessages.length > 100) {

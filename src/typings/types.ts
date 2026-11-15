@@ -15,11 +15,22 @@ export type ChatMessage = {
   transliteration?: string
 }
 
+export type StampMessage = {
+  type: 'stamp'
+  id: string
+  group: ChatGroup
+  name: string
+  stampId: number
+  timestamp: string
+}
+
 export type SystemMessage = {
   id: string
   message: string
   error?: Error
 }
+
+export type AppMessage = ChatMessage | StampMessage | SystemMessage
 
 export enum ChatGroup {
   PUBLIC = 'PUBLIC',

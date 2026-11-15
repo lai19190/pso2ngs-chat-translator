@@ -2,7 +2,7 @@ import { SanitizeChatMessage } from './chat-santizer'
 
 describe('Chat Log Santizer', () => {
   test('stamp', async () => {
-    expect(SanitizeChatMessage(`/stamp 9`)).toBe('')
+    expect(SanitizeChatMessage(`/stamp 9`)).toBe('/stamp 9')
     expect(SanitizeChatMessage(`/stamp 358 戻りました！`)).toBe('戻りました！')
   })
   test('la', async () => {

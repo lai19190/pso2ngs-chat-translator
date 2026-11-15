@@ -1,5 +1,5 @@
 import { eld } from 'eld/large'
-import { ChatMessage, Settings, TranslatorType, SystemMessage } from '../typings/types'
+import { ChatMessage, Settings, StampMessage, TranslatorType, SystemMessage } from '../typings/types'
 import { ChatLogTailer } from './chat-log/chat-log-tailer'
 import { BrowserWindow } from 'electron'
 import { Translator } from '../typings/interface'
@@ -10,6 +10,10 @@ import { LocalLLMTranslator } from './translator/local-llm-translator'
 import { DeepLTranslator } from './translator/deepl-translator'
 import PQueue from 'p-queue'
 import { DEFAULT_REQUEST_TIMEOUT } from '../typings/constants'
+
+function isStampMessage(message: ChatMessage | StampMessage): message is StampMessage {
+  return 'type' in message && message.type === 'stamp'
+}
 
 export class ChatServiceController {
   private mainWindow: BrowserWindow
@@ -39,7 +43,7 @@ export class ChatServiceController {
   } {
     try {
       const chatLogTailer = new ChatLogTailer(settings)
-      chatLogTailer.on('new-message', async (chatMessage: ChatMessage) => {
+      chatLogTailer.on('new-message', async (chatMessage: ChatMessage | StampMessage) => {
         try {
           await this.queue.add(() => this.notifyNewChatMessage(chatMessage))
         } catch (error) {
@@ -89,12 +93,19 @@ export class ChatServiceController {
     this.translator = translator
   }
 
-  async notifyNewChatMessage(chatMessage: ChatMessage): Promise<void> {
+  async notifyNewChatMessage(message: ChatMessage | StampMessage): Promise<void> {
     // Skip translation if paused
     if (this.isPaused) {
       return
     }
+
     try {
+      if (isStampMessage(message)) {
+        this.mainWindow.webContents.send('new-message', message)
+        return
+      }
+
+      const chatMessage = message
       const detectedLanguageResult = eld.detect(chatMessage.message)
       let translatedChatMessage = chatMessage.message
       // Only translate if the detected language is different from the user's selected destination language

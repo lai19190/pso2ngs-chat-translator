@@ -24,6 +24,18 @@ describe('Chat Log Tailer', () => {
     expect(chatMessages).toMatchSnapshot()
   })
 
+  test('stamp messages', async () => {
+    const chatMessages = ChatLogTailer.processChatLog([`2026-01-07T21:56:12\t636\tPUBLIC\t14219853\tTEST1\t/stamp 553`])
+
+    expect(chatMessages).toHaveLength(1)
+    expect(chatMessages[0]).toMatchObject({
+      type: 'stamp',
+      group: 'PUBLIC',
+      name: 'TEST1',
+      stampId: 553
+    })
+  })
+
   test('こんばんは', async () => {
     const chatMessages = ChatLogTailer.processChatLog([
       `2026-01-04T17:42:16	60	GUILD	15405714	Test1	"/t ━┓┃　　　┃━╋ Ⅱ┃　　　╋`,

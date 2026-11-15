@@ -6,7 +6,8 @@
     "errorTranslating": "翻譯聊天訊息時發生錯誤",
     "welcomeMessage": "歡迎使用PSO2NGS聊天翻譯工具！",
     "version": "版本",
-    "updateAvailable": "有可用的更新！請從以下地址下載最新版本"
+    "updateAvailable": "有可用的更新！請從以下地址下載最新版本",
+    "stamp": "[貼圖 {{id}}]"
   },
   "Translator": {
     "OpenAI": {

@@ -6,7 +6,8 @@
     "errorTranslating": "Error when translating chat message",
     "welcomeMessage": "Welcome to PSO2NGS Chat Translator!",
     "version": "Version",
-    "updateAvailable": "Update available! please download the latest version from"
+    "updateAvailable": "Update available! please download the latest version from",
+    "stamp": "[Stamp {{id}}]"
   },
   "Translator": {
     "OpenAI": {

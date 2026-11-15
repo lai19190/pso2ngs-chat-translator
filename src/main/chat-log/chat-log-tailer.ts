@@ -1,16 +1,17 @@
 import * as readline from 'readline'
 import * as fs from 'fs'
-import { ChatGroup, ChatMessage, GamePlatform, GameVersion, Settings } from '../../typings/types'
+import { ChatGroup, ChatMessage, GamePlatform, GameVersion, Settings, StampMessage } from '../../typings/types'
 import { SanitizeChatMessage } from './chat-santizer'
 import EventEmitter from 'events'
 import { app } from 'electron'
 import { CronJob } from 'cron'
 import moment from 'moment'
 
-export class ChatLogTailer extends EventEmitter<{ 'new-message': [chatMessage: ChatMessage] }> {
+export class ChatLogTailer extends EventEmitter<{ 'new-message': [chatMessage: ChatMessage | StampMessage] }> {
   private settings: Settings
   private logFilePath?: string
   private static chatRegex = /(?<datetime>.+)\t(?<id>.+)\t(?<group>.+)\t(?<playerID>.+)\t(?<playerName>.+)\t(?<message>.+)/
+  private static stampRegex = /^\/(?:st|stamp) (\d+)\s*$/
   // restart the tailing job every day at 00:00 UTC
   private restartCronJob = new CronJob(
     '0 0 0 * * *', // every 00:00 UTC
@@ -55,8 +56,8 @@ export class ChatLogTailer extends EventEmitter<{ 'new-message': [chatMessage: C
     })
   }
 
-  static processChatLog(lines: string[]): ChatMessage[] {
-    let chatMessages: ChatMessage[] = []
+  static processChatLog(lines: string[]): (ChatMessage | StampMessage)[] {
+    const chatMessages: ChatMessage[] = []
     let currentMultiLineMessage: ChatMessage | undefined
 
     for (const line of lines) {
@@ -97,13 +98,27 @@ export class ChatLogTailer extends EventEmitter<{ 'new-message': [chatMessage: C
       }
     }
 
-    // Sanitize all messages
+    const processedMessages: (ChatMessage | StampMessage)[] = []
     for (const chatMessage of chatMessages) {
       chatMessage.message = SanitizeChatMessage(chatMessage.message)
-    }
-    chatMessages = chatMessages.filter((chatMessage) => chatMessage.message !== '')
+      const stampMatch = chatMessage.message.match(this.stampRegex)
 
-    return chatMessages
+      if (stampMatch) {
+        const stampMessage: StampMessage = {
+          type: 'stamp',
+          id: chatMessage.id,
+          group: chatMessage.group,
+          name: chatMessage.name,
+          stampId: Number(stampMatch[1]),
+          timestamp: chatMessage.timestamp
+        }
+        processedMessages.push(stampMessage)
+      } else if (chatMessage.message !== '') {
+        processedMessages.push(chatMessage)
+      }
+    }
+
+    return processedMessages
   }
 
   getGamePlatformFolder(settings: Settings): string {
