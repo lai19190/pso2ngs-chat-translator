@@ -3,6 +3,8 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-tabs'
 import { fontSize, GamePlatform, GameVersion, Language, Locale, Settings, TranslatorType, TransliterationType } from '../../typings/types'
 import { useEffect, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import * as Tooltip from '@radix-ui/react-tooltip'
+import { CircleHelp } from 'lucide-react'
 
 export type SettingsPageProps = {
   settings: Settings
@@ -94,8 +96,8 @@ function GeminiSettings({ register }: { register: UseFormRegister<Settings> }): 
   )
 }
 
-// LocalLLM Settings Section
-function LocalLLMSettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
+// OpenAI-compatible API settings section
+function OpenAICompatibleAPISettings({ register, settings }: { register: UseFormRegister<Settings>; settings: Settings }): React.ReactElement {
   const { t } = useTranslation()
 
   return (
@@ -103,7 +105,11 @@ function LocalLLMSettings({ register }: { register: UseFormRegister<Settings> })
       <SettingsSubtitle>{t('Translator.LocalLLM.name')}</SettingsSubtitle>
       <SettingsColumn>
         <label>{t('Translator.LocalLLM.apiEndpoint')}</label>
-        <input className="w-full rounded border px-1" placeholder="http://localhost:11434/v1" {...register('translation.localLLM.apiEndpoint')} />
+        <input
+          className="w-full rounded border px-1"
+          placeholder="https://your-provider.example/v1"
+          {...register('translation.localLLM.apiEndpoint')}
+        />
       </SettingsColumn>
       <SettingsColumn>
         <label>{t('Translator.LocalLLM.model')}</label>
@@ -112,6 +118,56 @@ function LocalLLMSettings({ register }: { register: UseFormRegister<Settings> })
       <SettingsColumn>
         <label>{t('Translator.LocalLLM.apiKey')}</label>
         <input className="w-full rounded border px-1" {...register('translation.localLLM.apiKey')} />
+      </SettingsColumn>
+      <SettingsColumn>
+        <Tooltip.Provider>
+          <div className="flex items-center gap-1">
+            <label>{t('Translator.LocalLLM.modelOptions')}</label>
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <button
+                  type="button"
+                  aria-label={t('Translator.LocalLLM.modelOptionsHelp')}
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-gray-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                >
+                  <CircleHelp aria-hidden="true" size={16} />
+                </button>
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Content
+                  side="bottom"
+                  align="start"
+                  sideOffset={4}
+                  collisionPadding={8}
+                  avoidCollisions
+                  className="z-50 w-80 overflow-y-auto rounded bg-gray-800 p-2 text-xs break-words whitespace-normal text-white shadow-lg"
+                  style={{
+                    maxWidth: 'var(--radix-popper-available-width)',
+                    maxHeight: 'var(--radix-popper-available-height)'
+                  }}
+                >
+                  <p>{t('Translator.LocalLLM.modelOptionsHelp')}</p>
+                  <pre className="mt-1 overflow-x-auto rounded bg-gray-950 p-2 text-[11px]">
+                    <code>{t('Translator.LocalLLM.modelOptionsExample')}</code>
+                  </pre>
+                  <p className="mt-1">
+                    {t('Translator.LocalLLM.modelOptionsLanguagePlaceholder')} <code>{'{{{language}}}'}</code>
+                  </p>
+                  <Tooltip.Arrow className="fill-gray-800" />
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </div>
+        </Tooltip.Provider>
+        <textarea
+          className="w-full rounded border px-2 py-1 font-mono text-sm leading-5"
+          rows={8}
+          spellCheck={false}
+          defaultValue={settings.translation.localLLM.modelOptions ?? ''}
+          {...register('translation.localLLM.modelOptions', {
+            setValueAs: (value: string) => (value.trim() ? value : undefined)
+          })}
+        />
       </SettingsColumn>
     </>
   )
@@ -294,7 +350,7 @@ export default function SettingsPage({ settings, setSettings }: SettingsPageProp
           )}
           {settings.translation.translator === TranslatorType.OpenAI && <OpenAISettings register={register} />}
           {settings.translation.translator === TranslatorType.Gemini && <GeminiSettings register={register} />}
-          {settings.translation.translator === TranslatorType.LocalLLM && <LocalLLMSettings register={register} />}
+          {settings.translation.translator === TranslatorType.LocalLLM && <OpenAICompatibleAPISettings register={register} settings={settings} />}
           {settings.translation.translator === TranslatorType.XAI && <XAISettings register={register} />}
           {settings.translation.translator === TranslatorType.DeepL && <DeepLSettings register={register} />}
         </TabPanel>

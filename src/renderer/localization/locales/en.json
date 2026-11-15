@@ -25,11 +25,15 @@
       "name": "Google Translate"
     },
     "LocalLLM": {
-      "name": "Local LLM",
-      "errorMissingConfig": "Please set local LLM endpoint and model",
-      "apiEndpoint": "API Endpoint",
+      "name": "OpenAI-compatible",
+      "errorMissingConfig": "Please set API base URL and model",
+      "apiEndpoint": "API Base URL",
       "model": "Model",
-      "apiKey": "API Key"
+      "apiKey": "API Key",
+      "modelOptions": "Model Options",
+      "modelOptionsHelp": "Enter ChatOpenAI options as JSON. Langfuse's modelKwargs field holds extra model/provider request parameters; put those (such as chat_template_kwargs and stop) inside modelKwargs. Put ChatOpenAI options (such as temperature) outside modelKwargs at the top level.",
+      "modelOptionsExample": "{\n  \"modelKwargs\": {\n    \"chat_template_kwargs\": { \"target_lang\": \"{{{language}}}\", \"form\": \"plain\" },\n    \"stop\": [\"<|plamo:tag|>\", \"<|plamo:bos|>\"]\n  },\n  \"temperature\": 0\n}",
+      "modelOptionsLanguagePlaceholder": "Use this token in a string value to insert the target language code:"
     },
     "XAI": {
       "name": "Grok",

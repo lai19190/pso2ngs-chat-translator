@@ -18,7 +18,7 @@ A multi-language chat translator for the Japanese MMORPG **Phantasy Star Online 
   - OpenAI
   - Gemini AI
   - Grok
-  - Local LLM (OpenAI API compatible, e.g. Ollama)
+  - OpenAI-compatible API (e.g. Ollama or a compatible hosted endpoint)
 - **Transliteration Support**: Convert Japanese text to Romaji (Furigana, Okurigana)
 
 ## Installation

@@ -19,8 +19,7 @@
   - OpenAI
   - Gemini AI
   - Grok
-  - 本地 LLM
-    - 需要相容 OpenAI API，例如 Ollama
+  - OpenAI 相容 API（例如 Ollama 或其他相容的託管端點）
 
 - **日語羅馬字支援**：可將日文轉寫為羅馬拼音（振假名、送假名）
 

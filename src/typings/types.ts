@@ -56,6 +56,7 @@ export type Settings = {
       apiEndpoint?: string
       model?: string
       apiKey?: string
+      modelOptions?: string
     }
     xai: {
       model?: string

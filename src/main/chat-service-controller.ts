@@ -6,6 +6,7 @@ import { Translator } from '../typings/interface'
 import { kuroshiro, SetupKuroshiro } from './translator/kuroshiro'
 import { GoogleTranslator } from './translator/google-translator'
 import { LangChainTranslator } from './translator/langchain-translator'
+import { LocalLLMTranslator } from './translator/local-llm-translator'
 import { DeepLTranslator } from './translator/deepl-translator'
 import PQueue from 'p-queue'
 import { DEFAULT_REQUEST_TIMEOUT } from '../typings/constants'
@@ -49,9 +50,11 @@ export class ChatServiceController {
       switch (settings.translation.translator) {
         case TranslatorType.Gemini:
         case TranslatorType.OpenAI:
-        case TranslatorType.LocalLLM:
         case TranslatorType.XAI:
           translator = new LangChainTranslator(settings, this.chatHistory)
+          break
+        case TranslatorType.LocalLLM:
+          translator = new LocalLLMTranslator(settings)
           break
         case TranslatorType.GoogleTranslate:
           translator = new GoogleTranslator(settings)

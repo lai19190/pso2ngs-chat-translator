@@ -25,11 +25,15 @@
       "name": "Google 翻譯"
     },
     "LocalLLM": {
-      "name": "本地 LLM",
-      "errorMissingConfig": "請設置本地LLM端點和模型",
-      "apiEndpoint": "API 地址",
+      "name": "OpenAI 相容 API",
+      "errorMissingConfig": "請設定 API URL 和模型",
+      "apiEndpoint": "API URL",
       "model": "模型",
-      "apiKey": "API 金鑰"
+      "apiKey": "API 金鑰",
+      "modelOptions": "模型選項",
+      "modelOptionsHelp": "請以 JSON 輸入 ChatOpenAI 選項。Langfuse 的 modelKwargs 欄位用來存放模型／供應商特定的額外請求參數；chat_template_kwargs 和 stop 等放在 modelKwargs 內，temperature 等 ChatOpenAI 選項則放在 modelKwargs 外的最上層。",
+      "modelOptionsExample": "{\n  \"modelKwargs\": {\n    \"chat_template_kwargs\": { \"target_lang\": \"{{{language}}}\", \"form\": \"plain\" },\n    \"stop\": [\"<|plamo:tag|>\", \"<|plamo:bos|>\"]\n  },\n  \"temperature\": 0\n}",
+      "modelOptionsLanguagePlaceholder": "在字串值中使用此標記，會替換為目標語言代碼："
     },
     "XAI": {
       "name": "Grok",

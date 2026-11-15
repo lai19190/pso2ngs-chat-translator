@@ -25,11 +25,15 @@
       "name": "Google翻訳"
     },
     "LocalLLM": {
-      "name": "ローカルLLM",
-      "errorMissingConfig": "ローカルLLMのエンドポイントとモデルを設定してください",
-      "apiEndpoint": "APIエンドポイント",
+      "name": "OpenAI互換API",
+      "errorMissingConfig": "APIのベースURLとモデルを設定してください",
+      "apiEndpoint": "APIベースURL",
       "model": "モデル",
-      "apiKey": "APIキー"
+      "apiKey": "APIキー",
+      "modelOptions": "モデルオプション",
+      "modelOptionsHelp": "ChatOpenAIのオプションをJSONで入力してください。LangfuseのmodelKwargsフィールドにはモデル／プロバイダー固有の追加リクエストパラメーターが含まれます。chat_template_kwargsやstopなどはmodelKwargsの中に、temperatureなどのChatOpenAIオプションはmodelKwargsの外（最上位）に指定します。",
+      "modelOptionsExample": "{\n  \"modelKwargs\": {\n    \"chat_template_kwargs\": { \"target_lang\": \"{{{language}}}\", \"form\": \"plain\" },\n    \"stop\": [\"<|plamo:tag|>\", \"<|plamo:bos|>\"]\n  },\n  \"temperature\": 0\n}",
+      "modelOptionsLanguagePlaceholder": "文字列の値にこのトークンを指定すると、翻訳先の言語コードに置き換わります："
     },
     "XAI": {
       "name": "Grok",

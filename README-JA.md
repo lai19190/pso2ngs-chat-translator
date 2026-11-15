@@ -18,8 +18,7 @@
   - OpenAI
   - Gemini AI
   - Grok
-  - ローカル LLM
-    - OpenAI API互換性が必要（例：Ollama）
+  - OpenAI互換API（例：Ollamaや互換性のあるホスト型エンドポイント）
 - **ローマ字変換対応**：日本語をローマ字に変換可能（振り仮名・送り仮名）
 
 ## インストール
