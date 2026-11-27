@@ -1,5 +1,5 @@
 import { eld } from 'eld/large'
-import { ChatMessage, Settings, StampMessage, SymbolArtMessage, TranslatorType, SystemMessage } from '../typings/types'
+import { ChatMessage, Language, Settings, StampMessage, SymbolArtMessage, TranslatorType, SystemMessage } from '../typings/types'
 import { ChatLogTailer } from './chat-log/chat-log-tailer'
 import { app, BrowserWindow } from 'electron'
 import { Translator } from '../typings/interface'
@@ -11,6 +11,7 @@ import { DeepLTranslator } from './translator/deepl-translator'
 import PQueue from 'p-queue'
 import { DEFAULT_REQUEST_TIMEOUT } from '../typings/constants'
 import { SymbolArtRenderer } from './symbol-art/symbol-art-renderer'
+import { AppDataService } from './app-data/app-data-service'
 import { join } from 'path'
 
 function isStampMessage(message: ChatMessage | StampMessage | SymbolArtMessage): message is StampMessage {
@@ -28,15 +29,19 @@ export class ChatServiceController {
   private chatLogTailer: ChatLogTailer
   private translator: Translator
   private symbolArtRenderer = new SymbolArtRenderer()
+  private appDataService: AppDataService
 
   private chatHistory: ChatMessage[] = []
+  private stampTranslationCache = new Map<string, string>()
   private systemMessageCount = 0
   private queue = new PQueue({ concurrency: 1, timeout: DEFAULT_REQUEST_TIMEOUT })
   private isPaused = false
 
-  constructor(mainWindow: BrowserWindow, settings: Settings) {
+  constructor(mainWindow: BrowserWindow, settings: Settings, appDataService: AppDataService = new AppDataService()) {
     this.mainWindow = mainWindow
+    this.appDataService = appDataService
     SetupKuroshiro()
+    void this.appDataService.refresh()
 
     this.settings = settings
     const { chatLogTailer, translator } = this.start(settings)
@@ -96,6 +101,7 @@ export class ChatServiceController {
   async restart(settings: Settings): Promise<void> {
     this.stop()
     this.settings = settings
+    this.stampTranslationCache.clear()
     const { chatLogTailer, translator } = this.start(settings)
     this.chatLogTailer = chatLogTailer
     this.translator = translator
@@ -109,6 +115,12 @@ export class ChatServiceController {
 
     try {
       if (isStampMessage(message)) {
+        const targetLanguage = this.settings.translation.destinationLanguage
+        const stampInfo = this.appDataService.getStampInfo(message.stampId, targetLanguage)
+        if (stampInfo) {
+          message.stampName = stampInfo.name
+          message.translation = await this.translateStampName(message, stampInfo.name, stampInfo.language)
+        }
         this.mainWindow.webContents.send('new-message', message)
         return
       }
@@ -194,5 +206,44 @@ export class ChatServiceController {
 
   getIsPaused(): boolean {
     return this.isPaused
+  }
+
+  private async translateStampName(
+    message: StampMessage,
+    stampName: string,
+    sourceLanguage: Language.Japanese | Language.English
+  ): Promise<string> {
+    const targetLanguage = this.settings.translation.destinationLanguage
+    if (targetLanguage === sourceLanguage) {
+      return stampName
+    }
+
+    const cacheKey = `${targetLanguage}:${message.stampId}:${stampName}`
+    const cached = this.stampTranslationCache.get(cacheKey)
+    if (cached) {
+      return cached
+    }
+
+    const stMatch = sourceLanguage === Language.Japanese ? stampName.match(/^St「([\s\S]*)」$/) : stampName.match(/^STP:\s*([\s\S]*)$/)
+    const textToTranslate = stMatch ? stMatch[1] : stampName
+    if (!textToTranslate) {
+      return stampName
+    }
+
+    try {
+      const translatedText = await this.translator.translateToDestinationLanguage({
+        id: message.id,
+        group: message.group,
+        name: message.name,
+        message: textToTranslate,
+        timestamp: message.timestamp
+      })
+      const result = stMatch ? (sourceLanguage === Language.Japanese ? `「${translatedText}」` : `STP: ${translatedText}`) : translatedText
+      this.stampTranslationCache.set(cacheKey, result)
+      return result
+    } catch (error) {
+      console.error('Failed to translate stamp name:', error)
+      return stampName
+    }
   }
 }

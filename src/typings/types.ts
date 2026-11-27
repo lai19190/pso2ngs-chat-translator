@@ -21,6 +21,8 @@ export type StampMessage = {
   group: ChatGroup
   name: string
   stampId: number
+  stampName?: string
+  translation?: string
   timestamp: string
 }
 

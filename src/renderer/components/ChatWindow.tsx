@@ -121,10 +121,14 @@ export default function ChatWindow({
 
   function renderStampMessage(message: StampMessage): React.ReactElement {
     const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
+    const stampDisplayName = message.translation ?? message.stampName
     return (
       <span key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
         {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
-        <span>{t('Messages.stamp', { id: message.stampId })}</span>
+        <span>
+          {t('Messages.stamp', { id: message.stampId })}
+          {stampDisplayName ? ` ${stampDisplayName}` : ''}
+        </span>
       </span>
     )
   }

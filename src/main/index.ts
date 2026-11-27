@@ -4,6 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { ChatServiceController } from './chat-service-controller'
 import { SettingsManager } from './settings-manager'
+import { AppDataService } from './app-data/app-data-service'
 import { AppUpdateInfo, Settings } from '../typings/types'
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer'
 
@@ -29,7 +30,8 @@ app.whenReady().then(async () => {
   const settingsManager = new SettingsManager()
   const settings = settingsManager.getSettings()
   const mainWindow = createWindow(settings)
-  const chatServiceController = new ChatServiceController(mainWindow, settings)
+  const appDataService = new AppDataService()
+  const chatServiceController = new ChatServiceController(mainWindow, settings, appDataService)
 
   ipcMain.handle('get-settings', async () => {
     return settingsManager.getSettings()
@@ -57,9 +59,8 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('check-update', async (): Promise<AppUpdateInfo> => {
     const currentVersion = app.getVersion()
-    const latestVersion = await fetch('https://raw.githubusercontent.com/lai19190/pso2ngs-chat-translator/refs/heads/main/package.json')
-      .then((response) => response.json())
-      .then((data) => data.version as string)
+    await appDataService.refresh()
+    const latestVersion = appDataService.getLatestVersion()
     const updateAvailable = latestVersion > currentVersion
     return { currentVersion, updateAvailable }
   })
