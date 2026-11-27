@@ -4,6 +4,8 @@ describe('Chat Log Santizer', () => {
   test('stamp', async () => {
     expect(SanitizeChatMessage(`/stamp 9`)).toBe('/stamp 9')
     expect(SanitizeChatMessage(`/stamp 358 戻りました！`)).toBe('戻りました！')
+    expect(SanitizeChatMessage(`/st 9`)).toBe('/st 9')
+    expect(SanitizeChatMessage(`/st 358 戻りました！`)).toBe('戻りました！')
   })
   test('la', async () => {
     expect(SanitizeChatMessage(`/la hopping`)).toBe('')

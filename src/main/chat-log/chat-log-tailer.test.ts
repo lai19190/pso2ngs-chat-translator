@@ -25,14 +25,23 @@ describe('Chat Log Tailer', () => {
   })
 
   test('stamp messages', async () => {
-    const chatMessages = ChatLogTailer.processChatLog([`2026-01-07T21:56:12\t636\tPUBLIC\t14219853\tTEST1\t/stamp 553`])
+    const chatMessages = ChatLogTailer.processChatLog([
+      `2026-01-07T21:56:12\t636\tPUBLIC\t14219853\tTEST1\t/stamp 553`,
+      `2026-01-07T21:56:13\t637\tPUBLIC\t14219853\tTEST1\t/st 554`
+    ])
 
-    expect(chatMessages).toHaveLength(1)
+    expect(chatMessages).toHaveLength(2)
     expect(chatMessages[0]).toMatchObject({
       type: 'stamp',
       group: 'PUBLIC',
       name: 'TEST1',
       stampId: 553
+    })
+    expect(chatMessages[1]).toMatchObject({
+      type: 'stamp',
+      group: 'PUBLIC',
+      name: 'TEST1',
+      stampId: 554
     })
   })
 
