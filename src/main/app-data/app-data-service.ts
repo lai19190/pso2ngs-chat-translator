@@ -2,7 +2,7 @@ import bundledAppData from '../../../resources/app-data.json'
 import { DEFAULT_REQUEST_TIMEOUT } from '../../typings/constants'
 import { Language } from '../../typings/types'
 
-export const REMOTE_APP_DATA_URL = 'https://raw.githubusercontent.com/lai19190/pso2ngs-chat-translator/refs/heads/main/resources/app-data.json'
+export const REMOTE_APP_DATA_URL = 'https://lai19190.github.io/pso2ngs-chat-translator/app-data.json'
 
 export type StampMaps = {
   ja: Record<string, string>
