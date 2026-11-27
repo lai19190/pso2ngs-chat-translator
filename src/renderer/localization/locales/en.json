@@ -4,10 +4,12 @@
     "systemInitialized": "System Initialized",
     "errorInitializing": "Error when initializing",
     "errorTranslating": "Error when translating chat message",
+    "errorRenderingSymbolArt": "Error when rendering symbol art",
     "welcomeMessage": "Welcome to PSO2NGS Chat Translator!",
     "version": "Version",
     "updateAvailable": "Update available! please download the latest version from",
-    "stamp": "[Stamp {{id}}]"
+    "stamp": "[Stamp {{id}}]",
+    "symbolArt": "[Symbol Art {{id}}]"
   },
   "Translator": {
     "OpenAI": {

@@ -1,7 +1,7 @@
 import { eld } from 'eld/large'
-import { ChatMessage, Settings, StampMessage, TranslatorType, SystemMessage } from '../typings/types'
+import { ChatMessage, Settings, StampMessage, SymbolArtMessage, TranslatorType, SystemMessage } from '../typings/types'
 import { ChatLogTailer } from './chat-log/chat-log-tailer'
-import { BrowserWindow } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { Translator } from '../typings/interface'
 import { kuroshiro, SetupKuroshiro } from './translator/kuroshiro'
 import { GoogleTranslator } from './translator/google-translator'
@@ -10,9 +10,15 @@ import { LocalLLMTranslator } from './translator/local-llm-translator'
 import { DeepLTranslator } from './translator/deepl-translator'
 import PQueue from 'p-queue'
 import { DEFAULT_REQUEST_TIMEOUT } from '../typings/constants'
+import { SymbolArtRenderer } from './symbol-art/symbol-art-renderer'
+import { join } from 'path'
 
-function isStampMessage(message: ChatMessage | StampMessage): message is StampMessage {
+function isStampMessage(message: ChatMessage | StampMessage | SymbolArtMessage): message is StampMessage {
   return 'type' in message && message.type === 'stamp'
+}
+
+function isSymbolArtMessage(message: ChatMessage | StampMessage | SymbolArtMessage): message is SymbolArtMessage {
+  return 'type' in message && message.type === 'symbol-art'
 }
 
 export class ChatServiceController {
@@ -21,6 +27,7 @@ export class ChatServiceController {
   private settings: Settings
   private chatLogTailer: ChatLogTailer
   private translator: Translator
+  private symbolArtRenderer = new SymbolArtRenderer()
 
   private chatHistory: ChatMessage[] = []
   private systemMessageCount = 0
@@ -43,11 +50,12 @@ export class ChatServiceController {
   } {
     try {
       const chatLogTailer = new ChatLogTailer(settings)
-      chatLogTailer.on('new-message', async (chatMessage: ChatMessage | StampMessage) => {
+      chatLogTailer.on('new-message', async (chatMessage: ChatMessage | StampMessage | SymbolArtMessage) => {
         try {
           await this.queue.add(() => this.notifyNewChatMessage(chatMessage))
         } catch (error) {
-          this.notifyNewSystemMessage('Messages.errorTranslating', error as Error)
+          const errorMessage = isSymbolArtMessage(chatMessage) ? 'Messages.errorRenderingSymbolArt' : 'Messages.errorTranslating'
+          this.notifyNewSystemMessage(errorMessage, error as Error)
         }
       })
       let translator: Translator
@@ -93,7 +101,7 @@ export class ChatServiceController {
     this.translator = translator
   }
 
-  async notifyNewChatMessage(message: ChatMessage | StampMessage): Promise<void> {
+  async notifyNewChatMessage(message: ChatMessage | StampMessage | SymbolArtMessage): Promise<void> {
     // Skip translation if paused
     if (this.isPaused) {
       return
@@ -101,6 +109,26 @@ export class ChatServiceController {
 
     try {
       if (isStampMessage(message)) {
+        this.mainWindow.webContents.send('new-message', message)
+        return
+      }
+
+      if (isSymbolArtMessage(message)) {
+        try {
+          const cacheDirectory = join(
+            app.getPath('documents'),
+            'SEGA',
+            this.chatLogTailer.getGamePlatformFolder(this.settings),
+            'symbolarts',
+            'cache'
+          )
+          message.imageDataUrl = await this.symbolArtRenderer.render(message.symbolArtId, cacheDirectory)
+        } catch (error) {
+          const isMissingCacheFile = typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+          if (!isMissingCacheFile) {
+            await this.notifyNewSystemMessage('Messages.errorRenderingSymbolArt', error instanceof Error ? error : new Error(String(error)))
+          }
+        }
         this.mainWindow.webContents.send('new-message', message)
         return
       }

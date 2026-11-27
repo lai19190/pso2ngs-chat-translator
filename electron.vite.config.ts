@@ -5,7 +5,7 @@ import { resolve } from 'path'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['p-queue', 'eld'] })]
+    plugins: [externalizeDepsPlugin({ exclude: ['p-queue', 'eld', 'symbol-art-parser'] })]
   },
   preload: {
     plugins: [externalizeDepsPlugin()]

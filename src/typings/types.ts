@@ -24,13 +24,23 @@ export type StampMessage = {
   timestamp: string
 }
 
+export type SymbolArtMessage = {
+  type: 'symbol-art'
+  id: string
+  group: ChatGroup
+  name: string
+  symbolArtId: string
+  timestamp: string
+  imageDataUrl?: string
+}
+
 export type SystemMessage = {
   id: string
   message: string
   error?: Error
 }
 
-export type AppMessage = ChatMessage | StampMessage | SystemMessage
+export type AppMessage = ChatMessage | StampMessage | SymbolArtMessage | SystemMessage
 
 export enum ChatGroup {
   PUBLIC = 'PUBLIC',

@@ -12,6 +12,7 @@ A multi-language chat translator for the Japanese MMORPG **Phantasy Star Online 
 ## Features
 
 - **Real-time Translation**: Translate chat messages to and from multiple languages.
+- **Symbol Art Rendering**: Display cached PSO2 symbol art in chat.
 - **Translator Options**:
   - Google Translate
   - DeepL

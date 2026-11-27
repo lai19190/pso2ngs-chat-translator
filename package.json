@@ -43,14 +43,15 @@
     "googletrans": "^1.0.29",
     "html-react-parser": "^5.2.3",
     "i18next": "^25.0.2",
-    "lucide-react": "^1.73.0",
     "kuroshiro": "~1.1.2",
+    "lucide-react": "^1.73.0",
     "moment": "^2.30.1",
     "p-queue": "^9.1.0",
     "react-hook-form": "^7.56.1",
     "react-i18next": "^15.5.1",
     "react-tabs": "^6.1.0",
     "sudachi-wasm333": "^1.0.3",
+    "symbol-art-parser": "^0.6.1",
     "zod": "^4.2.1"
   },
   "devDependencies": {

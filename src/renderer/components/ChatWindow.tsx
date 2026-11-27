@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import { AppMessage, AppUpdateInfo, ChatGroup, ChatMessage, StampMessage, SystemMessage } from '../../typings/types'
+import { AppMessage, AppUpdateInfo, ChatGroup, ChatMessage, StampMessage, SymbolArtMessage, SystemMessage } from '../../typings/types'
 import parse from 'html-react-parser'
 import { DOMNode, Element, domToReact } from 'html-react-parser'
 import { useTranslation } from 'react-i18next'
@@ -44,7 +44,7 @@ export default function ChatWindow({
 
   return (
     <div ref={chatWindowDivRef} className="w-full flex-grow overflow-y-auto bg-gray-950/50 p-1 wrap-break-word [word-spacing:0.15rem]">
-      <p>
+      <div>
         <span className="block pb-1 text-white">
           {t('Messages.welcomeMessage')}
           <br />
@@ -66,7 +66,7 @@ export default function ChatWindow({
           )}
         </span>
         {messages?.map(renderMessage)}
-      </p>
+      </div>
       <div ref={messagesEndRef} />
     </div>
   )
@@ -79,6 +79,10 @@ export default function ChatWindow({
     return 'type' in message && message.type === 'stamp'
   }
 
+  function isSymbolArtMessage(message: AppMessage): message is SymbolArtMessage {
+    return 'type' in message && message.type === 'symbol-art'
+  }
+
   function isSystemMessage(message: AppMessage): message is SystemMessage {
     return !('group' in message)
   }
@@ -89,6 +93,9 @@ export default function ChatWindow({
     }
     if (isStampMessage(message)) {
       return renderStampMessage(message)
+    }
+    if (isSymbolArtMessage(message)) {
+      return renderSymbolArtMessage(message)
     }
     if (isSystemMessage(message)) {
       return renderSystemMessage(message)
@@ -119,6 +126,22 @@ export default function ChatWindow({
         {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
         <span>{t('Messages.stamp', { id: message.stampId })}</span>
       </span>
+    )
+  }
+
+  function renderSymbolArtMessage(message: SymbolArtMessage): React.ReactElement {
+    const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
+    return (
+      <div key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
+        {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
+        {message.imageDataUrl ? (
+          <div className="my-1 w-full max-w-[764px] rounded bg-white p-1">
+            <img src={message.imageDataUrl} alt={t('Messages.symbolArt', { id: message.symbolArtId })} className="block h-auto w-full" />
+          </div>
+        ) : (
+          <span>{t('Messages.symbolArt', { id: message.symbolArtId })}</span>
+        )}
+      </div>
     )
   }
 

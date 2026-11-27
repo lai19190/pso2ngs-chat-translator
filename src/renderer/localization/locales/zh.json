@@ -4,10 +4,12 @@
     "systemInitialized": "系統初始化完成",
     "errorInitializing": "初始化時發生錯誤",
     "errorTranslating": "翻譯聊天訊息時發生錯誤",
+    "errorRenderingSymbolArt": "渲染符號藝術時發生錯誤",
     "welcomeMessage": "歡迎使用PSO2NGS聊天翻譯工具！",
     "version": "版本",
     "updateAvailable": "有可用的更新！請從以下地址下載最新版本",
-    "stamp": "[貼圖 {{id}}]"
+    "stamp": "[貼圖 {{id}}]",
+    "symbolArt": "[符號藝術 {{id}}]"
   },
   "Translator": {
     "OpenAI": {
