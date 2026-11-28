@@ -1,5 +1,3 @@
-// to avoid mistakenly treating d.ts as js by ESLint.
-/* eslint-disable */
 declare class Kuroshiro {
   constructor()
   init(_analyzer: KuroshiroAnalyzer): Promise<void>
@@ -48,8 +46,6 @@ type KuroshiroToken = {
   }
 }
 
-// to avoid mistakenly treating d.ts as js by ESLint.
-/* eslint-disable */
 declare class KuroshiroAnalyzer {
   constructor(dictPath?: { dictPath: string })
   init(): Promise<void>

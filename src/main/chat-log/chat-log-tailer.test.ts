@@ -58,9 +58,7 @@ describe('Chat Log Tailer', () => {
   })
 
   test('maps CHANNEL in symbol art log to GROUP', async () => {
-    const chatMessages = ChatLogTailer.processChatLog([
-      `2026-11-28T10:28:44\t33\tCHANNEL\t13182309\tUsami\t1502057609d2621f9169164c84fa5343`
-    ])
+    const chatMessages = ChatLogTailer.processChatLog([`2026-11-28T10:28:44\t33\tCHANNEL\t13182309\tUsami\t1502057609d2621f9169164c84fa5343`])
 
     expect(chatMessages).toHaveLength(1)
     expect(chatMessages[0]).toMatchObject({

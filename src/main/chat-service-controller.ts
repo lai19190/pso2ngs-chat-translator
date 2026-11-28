@@ -208,11 +208,7 @@ export class ChatServiceController {
     return this.isPaused
   }
 
-  private async translateStampName(
-    message: StampMessage,
-    stampName: string,
-    sourceLanguage: Language.Japanese | Language.English
-  ): Promise<string> {
+  private async translateStampName(message: StampMessage, stampName: string, sourceLanguage: Language.Japanese | Language.English): Promise<string> {
     const targetLanguage = this.settings.translation.destinationLanguage
     if (targetLanguage === sourceLanguage) {
       return stampName
