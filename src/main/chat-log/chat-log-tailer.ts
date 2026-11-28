@@ -237,9 +237,10 @@ export class ChatLogTailer extends EventEmitter<{ 'new-message': [chatMessage: C
           currentMultiLineMessage = undefined
         }
 
+        const normalizedGroup = group === 'CHANNEL' ? ChatGroup.GROUP : group
         const chatMessage: ChatMessage = {
           id: `chat-message-${id}`,
-          group: ChatGroup[group as keyof typeof ChatGroup],
+          group: ChatGroup[normalizedGroup as keyof typeof ChatGroup] ?? (normalizedGroup as ChatGroup),
           name: playerName,
           message: message,
           timestamp: datetime

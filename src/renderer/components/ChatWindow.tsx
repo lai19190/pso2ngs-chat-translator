@@ -103,11 +103,24 @@ export default function ChatWindow({
     throw new Error('Unknown message type')
   }
 
-  function renderChatMessage(message: ChatMessage): React.ReactElement {
+  function getChatGroupColor(group: ChatGroup): string {
+    return chatColorMap.get(group) ?? '#FFFFFF'
+  }
+
+  function renderMessageHeader(message: ChatMessage | StampMessage | SymbolArtMessage): React.ReactElement {
     const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
+    const groupLabel = t(`ChatGroup.${message.group}`, { defaultValue: message.group })
     return (
-      <span key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
-        {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
+      <>
+        {formattedTime && `[${formattedTime}] `}[{groupLabel}] [{message.name}] <br />
+      </>
+    )
+  }
+
+  function renderChatMessage(message: ChatMessage): React.ReactElement {
+    return (
+      <span key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+        {renderMessageHeader(message)}
         <span>{message.translation}</span>
         {showTransliteration && message.transliteration && (
           <>
@@ -120,11 +133,10 @@ export default function ChatWindow({
   }
 
   function renderStampMessage(message: StampMessage): React.ReactElement {
-    const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
     const stampDisplayName = message.translation ?? message.stampName
     return (
-      <span key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
-        {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
+      <span key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+        {renderMessageHeader(message)}
         <span>
           {t('Messages.stamp', { id: message.stampId })}
           {stampDisplayName ? ` ${stampDisplayName}` : ''}
@@ -134,10 +146,9 @@ export default function ChatWindow({
   }
 
   function renderSymbolArtMessage(message: SymbolArtMessage): React.ReactElement {
-    const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
     return (
-      <div key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
-        {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
+      <div key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+        {renderMessageHeader(message)}
         {message.imageDataUrl ? (
           <div className="my-1 w-3/5 max-w-[320px] rounded bg-white p-1">
             <img src={message.imageDataUrl} alt={t('Messages.symbolArt', { id: message.symbolArtId })} className="block h-auto w-full" />
