@@ -25,7 +25,7 @@
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "package:win": "npx rimraf pso2ngs-chat-translator pso2ngs-chat-translator.zip && powershell -Command \"New-Item -ItemType Directory -Path pso2ngs-chat-translator | Out-Null; Copy-Item -Path dist/pso2ngs-chat-translator.exe -Destination pso2ngs-chat-translator/; Compress-Archive -Path pso2ngs-chat-translator -DestinationPath pso2ngs-chat-translator.zip\"",
-    "update-app-data": "node scripts/update-app-data.mjs"
+    "update-app-data": "node scripts/update-app-data.mts"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.1",

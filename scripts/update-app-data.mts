@@ -1,11 +1,24 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 export const STAMP_WIKI_JA_URL = 'https://pso2ngs.swiki.jp/index.php?%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%97'
 export const STAMP_WIKI_EN_URL = 'https://pso2na.arks-visiphone.com/wiki/Portal:New_Genesis/Stamps'
 
-const HTML_ENTITIES = {
+export type StampMap = Record<string, string>
+
+interface AppData {
+  version: string
+  stamps: {
+    ja: StampMap
+    en: StampMap
+  }
+}
+
+interface PackageJson {
+  version: string
+}
+
+const HTML_ENTITIES: Record<string, string> = {
   '&amp;': '&',
   '&lt;': '<',
   '&gt;': '>',
@@ -14,28 +27,28 @@ const HTML_ENTITIES = {
   '&nbsp;': ' '
 }
 
-function decodeHtmlEntities(text) {
+function decodeHtmlEntities(text: string): string {
   return text
     .replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (match) => HTML_ENTITIES[match] ?? match)
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
 }
 
-function stripTags(html) {
+function stripTags(html: string): string {
   return decodeHtmlEntities(html.replace(/<[^>]+>/g, ''))
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-function splitCellLines(html) {
+function splitCellLines(html: string): string[] {
   return html
     .split(/<br\b[^>]*>/gi)
     .map((part) => stripTags(part))
     .filter(Boolean)
 }
 
-export function parseStampListHtml(html) {
-  const stamps = {}
+export function parseStampListHtml(html: string): StampMap {
+  const stamps: StampMap = {}
   const tables = html.match(/<table[\s\S]*?<\/table>/gi) ?? []
 
   for (const table of tables) {
@@ -66,7 +79,7 @@ export function parseStampListHtml(html) {
   return Object.fromEntries(Object.entries(stamps).sort(([a], [b]) => Number(a) - Number(b)))
 }
 
-async function fetchStampMap(url, label) {
+async function fetchStampMap(url: string, label: string): Promise<StampMap> {
   const response = await fetch(url)
   if (!response.ok) {
     throw new Error(`Failed to fetch ${label} stamp wiki page: ${response.status} ${response.statusText}`)
@@ -80,13 +93,13 @@ async function fetchStampMap(url, label) {
   return stamps
 }
 
-async function main() {
+async function main(): Promise<void> {
   const packageJsonPath = resolve(process.cwd(), 'package.json')
-  const packageJson = JSON.parse(await readFile(packageJsonPath, 'utf8'))
+  const packageJson = JSON.parse(await readFile(packageJsonPath, 'utf8')) as PackageJson
 
   const [ja, en] = await Promise.all([fetchStampMap(STAMP_WIKI_JA_URL, 'JA'), fetchStampMap(STAMP_WIKI_EN_URL, 'EN')])
 
-  const appData = {
+  const appData: AppData = {
     version: packageJson.version,
     stamps: { ja, en }
   }
@@ -96,7 +109,7 @@ async function main() {
   console.log(`Updated ${outputPath} (version ${appData.version}) with ${Object.keys(ja).length} JA stamps and ${Object.keys(en).length} EN stamps.`)
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   console.error(error)
   process.exit(1)
 })
