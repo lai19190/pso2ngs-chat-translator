@@ -139,7 +139,7 @@ export default function ChatWindow({
       <div key={message.id} style={{ color: chatColorMap.get(message.group) }} className="block pb-1 whitespace-pre-wrap">
         {formattedTime && `[${formattedTime}] `}[{t(`ChatGroup.${message.group}`)}] [{message.name}] <br />
         {message.imageDataUrl ? (
-          <div className="my-1 w-full max-w-[764px] rounded bg-white p-1">
+          <div className="my-1 w-3/5 max-w-[320px] rounded bg-white p-1">
             <img src={message.imageDataUrl} alt={t('Messages.symbolArt', { id: message.symbolArtId })} className="block h-auto w-full" />
           </div>
         ) : (
