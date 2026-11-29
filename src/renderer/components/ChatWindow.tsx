@@ -1,7 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { AppMessage, AppUpdateInfo, ChatGroup, ChatMessage, StampMessage, SymbolArtMessage, SystemMessage } from '../../typings/types'
-import parse from 'html-react-parser'
-import { DOMNode, Element, domToReact } from 'html-react-parser'
+import parse, { DOMNode, Element, HTMLReactParserOptions, domToReact } from 'html-react-parser'
 import { useTranslation } from 'react-i18next'
 
 const chatColorMap = new Map<ChatGroup, string>([
@@ -178,15 +177,25 @@ export default function ChatWindow({
   }
 
   function parseTransliteration(transliteration: string): string | React.ReactElement | React.ReactElement[] {
-    // replace all new lines with <br /> tag
-    return parse(transliteration, {
-      replace(domNode) {
-        if (domNode instanceof Element && domNode.attribs && domNode.name === 'rt') {
-          // add tailwind css to rt tag
-          return <rt className={`${transliterationFontClassName} pt-1`}>{domToReact(domNode.children as DOMNode[])}</rt>
+    const options: HTMLReactParserOptions = {
+      replace: (domNode) => {
+        if (!(domNode instanceof Element)) {
+          return
         }
-        return
+        const children = domToReact(domNode.children as DOMNode[], options)
+        switch (domNode.name) {
+          case 'rt':
+            return <rt className={`${transliterationFontClassName} pt-1`}>{children}</rt>
+          case 'ruby':
+            return <ruby>{children}</ruby>
+          case 'rp':
+            return <rp>{children}</rp>
+          default:
+            // Disallow arbitrary HTML tags from chat messages
+            return <>{children}</>
+        }
       }
-    })
+    }
+    return parse(transliteration, options)
   }
 }
