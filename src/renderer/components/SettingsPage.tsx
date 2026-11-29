@@ -165,7 +165,7 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
           spellCheck={false}
           defaultValue={settings.translation.localLLM.modelOptions ?? ''}
           {...register('translation.localLLM.modelOptions', {
-            setValueAs: (value: string) => (value.trim() ? value : undefined)
+            setValueAs: (value: unknown) => (typeof value === 'string' && value.trim() ? value : undefined)
           })}
         />
       </SettingsColumn>
