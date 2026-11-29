@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios'
+import type { AxiosError } from 'axios'
 import { DEFAULT_REQUEST_TIMEOUT } from '../../typings/constants'
 import { Translator } from '../../typings/interface'
 import { ChatMessage, Language, Settings } from '../../typings/types'
