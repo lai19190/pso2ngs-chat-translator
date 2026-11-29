@@ -12,6 +12,9 @@
     "noImplicitAny": true,
     "strict": true,
     "jsx": "react-jsx",
-    "baseUrl": ".",
+    "moduleResolution": "bundler",
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   }
 }
