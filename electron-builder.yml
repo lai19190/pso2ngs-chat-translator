@@ -8,6 +8,8 @@ files:
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   - '!{settings.json}'
+  - '!*.exe'
+  - '!*.zip'
 win:
   target: portable
   executableName: pso2ngs-chat-translator
