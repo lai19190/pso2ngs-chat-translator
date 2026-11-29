@@ -31,7 +31,12 @@ export class GoogleTranslator implements Translator {
       return result.text
     } catch (error: unknown) {
       const axiosError = error as AxiosError
-      throw new Error(`Google Translate request failed (${axiosError.response?.status})`)
+      const status = axiosError?.response?.status
+      if (status !== undefined) {
+        throw new Error(`Google Translate request failed (${status})`)
+      }
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(`Google Translate request failed: ${message}`)
     }
   }
 }
