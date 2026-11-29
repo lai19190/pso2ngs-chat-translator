@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export default function InputWindow(): React.ReactElement {
   const [inputValue, setInputValue] = useState<string>('')
+  const requestIdRef = useRef(0)
   const { t } = useTranslation()
   const onInputKeyDown = async (event: React.KeyboardEvent<HTMLTextAreaElement>): Promise<void> => {
     if (event.key == 'Enter' && (event.altKey === true || event.shiftKey === true)) {
@@ -20,10 +21,24 @@ export default function InputWindow(): React.ReactElement {
     }
     if (event.key == 'Enter') {
       event.preventDefault()
-      const inputValue = event.currentTarget.value
+      const message = event.currentTarget.value
+      if (!message.trim()) {
+        return
+      }
+      const requestId = ++requestIdRef.current
       event.currentTarget.value = ''
       setInputValue('')
-      setInputValue((await window.api.translateInputMessage(inputValue)).trimEnd())
+      try {
+        const translated = await window.api.translateInputMessage(message)
+        if (requestIdRef.current === requestId) {
+          setInputValue(translated.trimEnd())
+        }
+      } catch (error) {
+        console.error('Failed to translate input message:', error)
+        if (requestIdRef.current === requestId) {
+          setInputValue(message)
+        }
+      }
       return
     }
   }
