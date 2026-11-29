@@ -33,6 +33,10 @@ app.whenReady().then(async () => {
   const appDataService = new AppDataService()
   const chatServiceController = new ChatServiceController(mainWindow, settings, appDataService)
 
+  mainWindow.on('closed', () => {
+    chatServiceController.stop()
+  })
+
   ipcMain.handle('get-settings', async () => {
     return settingsManager.getSettings()
   })

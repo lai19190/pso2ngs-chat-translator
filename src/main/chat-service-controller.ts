@@ -138,7 +138,7 @@ export class ChatServiceController {
           message.stampName = stampInfo.name
           message.translation = await this.translateStampName(message, stampInfo.name, stampInfo.language)
         }
-        this.mainWindow.webContents.send('new-message', message)
+        this.sendToRenderer('new-message', message)
         return
       }
 
@@ -156,7 +156,7 @@ export class ChatServiceController {
             await this.notifyNewSystemMessage('Messages.errorRenderingSymbolArt', error instanceof Error ? error : new Error(String(error)))
           }
         }
-        this.mainWindow.webContents.send('new-message', message)
+        this.sendToRenderer('new-message', message)
         return
       }
 
@@ -193,7 +193,7 @@ export class ChatServiceController {
         }
       }
 
-      this.mainWindow.webContents.send('new-message', chatMessage)
+      this.sendToRenderer('new-message', chatMessage)
 
       // store the chat message in history, limit to 10 messages
       this.chatHistory.push(chatMessage)
@@ -211,8 +211,14 @@ export class ChatServiceController {
       message,
       error
     }
-    this.mainWindow.webContents.send('new-message', systemMessage)
+    this.sendToRenderer('new-message', systemMessage)
     this.systemMessageCount++
+  }
+
+  private sendToRenderer(channel: string, payload: unknown): void {
+    if (!this.mainWindow.isDestroyed() && !this.mainWindow.webContents.isDestroyed()) {
+      this.mainWindow.webContents.send(channel, payload)
+    }
   }
 
   async translateInputMessage(message: string): Promise<string> {
