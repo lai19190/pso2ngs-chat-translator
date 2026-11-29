@@ -36,11 +36,19 @@ export class ChatServiceController {
   private systemMessageCount = 0
   private queue = new PQueue({ concurrency: 1, timeout: DEFAULT_REQUEST_TIMEOUT })
   private isPaused = false
+  private kuroshiroReady: Promise<void>
+  private isKuroshiroReady = false
 
   constructor(mainWindow: BrowserWindow, settings: Settings, appDataService: AppDataService = new AppDataService()) {
     this.mainWindow = mainWindow
     this.appDataService = appDataService
-    SetupKuroshiro()
+    this.kuroshiroReady = SetupKuroshiro()
+      .then(() => {
+        this.isKuroshiroReady = true
+      })
+      .catch((error) => {
+        console.error('Failed to initialize Kuroshiro:', error)
+      })
     void this.appDataService.refresh()
 
     this.settings = settings
@@ -158,12 +166,17 @@ export class ChatServiceController {
 
       if (this.settings.translation.showTransliteration) {
         if (detectedLanguageResult.language === 'ja') {
-          // add transliteration to the message
-          const transliteration = await kuroshiro.convert(chatMessage.message, {
-            mode: this.settings.translation.transliterationType,
-            to: 'hiragana'
-          })
-          chatMessage.transliteration = transliteration
+          await this.kuroshiroReady
+          if (this.isKuroshiroReady) {
+            // add transliteration to the message
+            const transliteration = await kuroshiro.convert(chatMessage.message, {
+              mode: this.settings.translation.transliterationType,
+              to: 'hiragana'
+            })
+            chatMessage.transliteration = transliteration
+          } else {
+            chatMessage.transliteration = chatMessage.message
+          }
         } else {
           // display the original message
           chatMessage.transliteration = chatMessage.message
