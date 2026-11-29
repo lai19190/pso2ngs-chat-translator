@@ -18,11 +18,3 @@
   background: #a4abbf54;
   -webkit-border-radius: 1ex;
 }
-
-select {
-  text-align-last: right;
-}
-
-option {
-  background-color: #152238;
-}

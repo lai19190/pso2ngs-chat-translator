@@ -1,102 +1,151 @@
-import { useForm, UseFormRegister } from 'react-hook-form'
-import { Tab, TabList, TabPanel, Tabs } from 'react-tabs'
+import { Control, Controller, FieldPath, useForm, UseFormRegister } from 'react-hook-form'
 import { fontSize, GamePlatform, GameVersion, Language, Locale, Settings, TranslatorType, TransliterationType } from '../../typings/types'
 import { useEffect, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as Tooltip from '@radix-ui/react-tooltip'
 import { CircleHelp } from 'lucide-react'
+import { Combobox } from './ui/combobox'
+import { Input } from './ui/input'
+import { Label } from './ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import { Switch } from './ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
+import { Textarea } from './ui/textarea'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
 
 export type SettingsPageProps = {
   settings: Settings
   setSettings: React.Dispatch<React.SetStateAction<Settings | undefined>>
 }
 
-// Reusable row component
+type SelectOption = {
+  value: string
+  label: string
+}
+
+type ProviderConfig = {
+  titleKey: string
+  modelLabelKey: string
+  apiKeyLabelKey: string
+  modelField: 'translation.openAI.model' | 'translation.gemini.model' | 'translation.xai.model'
+  apiKeyField: 'translation.openAI.apiKey' | 'translation.gemini.apiKey' | 'translation.xai.apiKey'
+  modelIDs: readonly string[]
+}
+
+const PROVIDER_CONFIGS: Partial<Record<TranslatorType, ProviderConfig>> = {
+  [TranslatorType.OpenAI]: {
+    titleKey: 'Translator.OpenAI.name',
+    modelLabelKey: 'Translator.OpenAI.model',
+    apiKeyLabelKey: 'Translator.OpenAI.apiKey',
+    modelField: 'translation.openAI.model',
+    apiKeyField: 'translation.openAI.apiKey',
+    modelIDs: ['gpt-6-luna', 'gpt-5.6-luna']
+  },
+  [TranslatorType.Gemini]: {
+    titleKey: 'Translator.Gemini.name',
+    modelLabelKey: 'Translator.Gemini.model',
+    apiKeyLabelKey: 'Translator.Gemini.apiKey',
+    modelField: 'translation.gemini.model',
+    apiKeyField: 'translation.gemini.apiKey',
+    modelIDs: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']
+  },
+  [TranslatorType.XAI]: {
+    titleKey: 'Translator.XAI.name',
+    modelLabelKey: 'Translator.XAI.model',
+    apiKeyLabelKey: 'Translator.XAI.apiKey',
+    modelField: 'translation.xai.model',
+    apiKeyField: 'translation.xai.apiKey',
+    modelIDs: ['grok-4.20-0309-non-reasoning']
+  }
+}
+
 function SettingsRow({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="m-1 flex p-1">{children}</div>
+  return <div className="m-1 flex items-center justify-between gap-2 p-1">{children}</div>
 }
 
-// Reusable column component
 function SettingsColumn({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="m-1 p-1">{children}</div>
+  return <div className="m-1 flex flex-col gap-1 p-1">{children}</div>
 }
 
-// Reusable section subtitle component
 function SettingsSubtitle({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="border-b">{children}</div>
+  return <div className="mt-2 border-b border-gray-600/80 pb-1 text-sm font-semibold">{children}</div>
 }
 
-// Reusable toggle switch component
-function ToggleSwitch({
-  defaultChecked,
-  register
+function SettingsSelectRow({
+  label,
+  control,
+  name,
+  options
 }: {
-  defaultChecked?: boolean
-  register: ReturnType<UseFormRegister<Settings>>
+  label: string
+  control: Control<Settings>
+  name: FieldPath<Settings>
+  options: SelectOption[]
 }): React.ReactElement {
   return (
-    <label className="inline-flex cursor-pointer items-center">
-      <input type="checkbox" className="peer sr-only" defaultChecked={defaultChecked} {...register} />
-      <div className="peer relative h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white rtl:peer-checked:after:-translate-x-full dark:border-gray-600 dark:bg-gray-700 dark:peer-checked:bg-blue-600 dark:peer-focus:ring-blue-800"></div>
-    </label>
+    <SettingsRow>
+      <Label>{label}</Label>
+      <Controller
+        control={control}
+        name={name}
+        rules={{ required: true }}
+        render={({ field }) => (
+          <Select value={String(field.value ?? '')} onValueChange={field.onChange}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+    </SettingsRow>
   )
 }
 
-// OpenAI Settings Section
-function OpenAISettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
+function SettingsSwitchRow({ label, control, name }: { label: string; control: Control<Settings>; name: FieldPath<Settings> }): React.ReactElement {
+  return (
+    <SettingsRow>
+      <Label>{label}</Label>
+      <Controller control={control} name={name} render={({ field }) => <Switch checked={Boolean(field.value)} onCheckedChange={field.onChange} />} />
+    </SettingsRow>
+  )
+}
+
+function CloudProviderSettings({
+  config,
+  control,
+  register
+}: {
+  config: ProviderConfig
+  control: Control<Settings>
+  register: UseFormRegister<Settings>
+}): React.ReactElement {
   const { t } = useTranslation()
-  const openAIModelIDs = ['gpt-6-luna', 'gpt-5.6-luna']
 
   return (
     <>
-      <SettingsSubtitle>{t('Translator.OpenAI.name')}</SettingsSubtitle>
+      <SettingsSubtitle>{t(config.titleKey)}</SettingsSubtitle>
       <SettingsColumn>
-        <label>{t('Translator.OpenAI.model')}</label>
-        <input className="w-full rounded border px-1" list="openAI-model" {...register('translation.openAI.model')} />
-        <datalist id="openAI-model">
-          {openAIModelIDs.map((model) => (
-            <option key={model} value={model}>
-              {model}
-            </option>
-          ))}
-        </datalist>
+        <Label>{t(config.modelLabelKey)}</Label>
+        <Controller
+          control={control}
+          name={config.modelField}
+          render={({ field }) => <Combobox options={config.modelIDs} value={field.value} onChange={field.onChange} />}
+        />
       </SettingsColumn>
       <SettingsColumn>
-        <label>{t('Translator.OpenAI.apiKey')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.openAI.apiKey')} />
+        <Label>{t(config.apiKeyLabelKey)}</Label>
+        <Input {...register(config.apiKeyField)} />
       </SettingsColumn>
     </>
   )
 }
 
-// Gemini Settings Section
-function GeminiSettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
-  const { t } = useTranslation()
-  const geminiModelIDs = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']
-
-  return (
-    <>
-      <SettingsSubtitle>{t('Translator.Gemini.name')}</SettingsSubtitle>
-      <SettingsColumn>
-        <label>{t('Translator.Gemini.model')}</label>
-        <input className="w-full rounded border px-1" list="gemini-model" {...register('translation.gemini.model')} />
-        <datalist id="gemini-model">
-          {geminiModelIDs.map((model) => (
-            <option key={model} value={model}>
-              {model}
-            </option>
-          ))}
-        </datalist>
-      </SettingsColumn>
-      <SettingsColumn>
-        <label>{t('Translator.Gemini.apiKey')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.gemini.apiKey')} />
-      </SettingsColumn>
-    </>
-  )
-}
-
-// OpenAI-compatible API settings section
 function OpenAICompatibleAPISettings({ register, settings }: { register: UseFormRegister<Settings>; settings: Settings }): React.ReactElement {
   const { t } = useTranslation()
 
@@ -104,27 +153,23 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
     <>
       <SettingsSubtitle>{t('Translator.LocalLLM.name')}</SettingsSubtitle>
       <SettingsColumn>
-        <label>{t('Translator.LocalLLM.apiEndpoint')}</label>
-        <input
-          className="w-full rounded border px-1"
-          placeholder="https://your-provider.example/v1"
-          {...register('translation.localLLM.apiEndpoint')}
-        />
+        <Label>{t('Translator.LocalLLM.apiEndpoint')}</Label>
+        <Input placeholder="https://your-provider.example/v1" {...register('translation.localLLM.apiEndpoint')} />
       </SettingsColumn>
       <SettingsColumn>
-        <label>{t('Translator.LocalLLM.model')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.localLLM.model')} />
+        <Label>{t('Translator.LocalLLM.model')}</Label>
+        <Input {...register('translation.localLLM.model')} />
       </SettingsColumn>
       <SettingsColumn>
-        <label>{t('Translator.LocalLLM.apiKey')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.localLLM.apiKey')} />
+        <Label>{t('Translator.LocalLLM.apiKey')}</Label>
+        <Input {...register('translation.localLLM.apiKey')} />
       </SettingsColumn>
       <SettingsColumn>
-        <Tooltip.Provider>
+        <TooltipProvider>
           <div className="flex items-center gap-1">
-            <label>{t('Translator.LocalLLM.modelOptions')}</label>
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
+            <Label>{t('Translator.LocalLLM.modelOptions')}</Label>
+            <Tooltip>
+              <TooltipTrigger asChild>
                 <button
                   type="button"
                   aria-label={t('Translator.LocalLLM.modelOptionsHelp')}
@@ -132,35 +177,32 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
                 >
                   <CircleHelp aria-hidden="true" size={16} />
                 </button>
-              </Tooltip.Trigger>
-              <Tooltip.Portal>
-                <Tooltip.Content
-                  side="bottom"
-                  align="start"
-                  sideOffset={4}
-                  collisionPadding={8}
-                  avoidCollisions
-                  className="z-50 w-80 overflow-y-auto rounded bg-gray-800 p-2 text-xs break-words whitespace-normal text-white shadow-lg"
-                  style={{
-                    maxWidth: 'var(--radix-popper-available-width)',
-                    maxHeight: 'var(--radix-popper-available-height)'
-                  }}
-                >
-                  <p>{t('Translator.LocalLLM.modelOptionsHelp')}</p>
-                  <pre className="mt-1 overflow-x-auto rounded bg-gray-950 p-2 text-[11px]">
-                    <code>{t('Translator.LocalLLM.modelOptionsExample')}</code>
-                  </pre>
-                  <p className="mt-1">
-                    {t('Translator.LocalLLM.modelOptionsLanguagePlaceholder')} <code>{'{{{language}}}'}</code>
-                  </p>
-                  <Tooltip.Arrow className="fill-gray-800" />
-                </Tooltip.Content>
-              </Tooltip.Portal>
-            </Tooltip.Root>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                align="start"
+                sideOffset={4}
+                collisionPadding={8}
+                avoidCollisions
+                className="w-80 overflow-y-auto p-2 break-words whitespace-normal"
+                style={{
+                  maxWidth: 'var(--radix-popper-available-width)',
+                  maxHeight: 'var(--radix-popper-available-height)'
+                }}
+              >
+                <p>{t('Translator.LocalLLM.modelOptionsHelp')}</p>
+                <pre className="mt-1 overflow-x-auto rounded bg-gray-950 p-2 text-[11px]">
+                  <code>{t('Translator.LocalLLM.modelOptionsExample')}</code>
+                </pre>
+                <p className="mt-1">
+                  {t('Translator.LocalLLM.modelOptionsLanguagePlaceholder')} <code>{'{{{language}}}'}</code>
+                </p>
+              </TooltipContent>
+            </Tooltip>
           </div>
-        </Tooltip.Provider>
-        <textarea
-          className="w-full rounded border px-2 py-1 font-mono text-sm leading-5"
+        </TooltipProvider>
+        <Textarea
+          className="font-mono text-sm leading-5"
           rows={8}
           spellCheck={false}
           defaultValue={settings.translation.localLLM.modelOptions ?? ''}
@@ -173,34 +215,6 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
   )
 }
 
-// XAI Settings Section
-function XAISettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
-  const { t } = useTranslation()
-  const xaiModelIDs = ['grok-4.20-0309-non-reasoning']
-
-  return (
-    <>
-      <SettingsSubtitle>{t('Translator.XAI.name')}</SettingsSubtitle>
-      <SettingsColumn>
-        <label>{t('Translator.XAI.model')}</label>
-        <input className="w-full rounded border px-1" list="xai-model" {...register('translation.xai.model')} />
-        <datalist id="xai-model">
-          {xaiModelIDs.map((model) => (
-            <option key={model} value={model}>
-              {model}
-            </option>
-          ))}
-        </datalist>
-      </SettingsColumn>
-      <SettingsColumn>
-        <label>{t('Translator.XAI.apiKey')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.xai.apiKey')} />
-      </SettingsColumn>
-    </>
-  )
-}
-
-// DeepL Settings Section
 function DeepLSettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
   const { t } = useTranslation()
 
@@ -208,8 +222,8 @@ function DeepLSettings({ register }: { register: UseFormRegister<Settings> }): R
     <>
       <SettingsSubtitle>{t('Translator.DeepL.name')}</SettingsSubtitle>
       <SettingsColumn>
-        <label>{t('Translator.DeepL.apiKey')}</label>
-        <input className="w-full rounded border px-1" {...register('translation.deepl.apiKey')} />
+        <Label>{t('Translator.DeepL.apiKey')}</Label>
+        <Input {...register('translation.deepl.apiKey')} />
       </SettingsColumn>
     </>
   )
@@ -217,6 +231,7 @@ function DeepLSettings({ register }: { register: UseFormRegister<Settings> }): R
 
 export default function SettingsPage({ settings, setSettings }: SettingsPageProps): React.ReactElement {
   const {
+    control,
     register,
     reset,
     watch,
@@ -227,133 +242,90 @@ export default function SettingsPage({ settings, setSettings }: SettingsPageProp
   // save settings for each change
   useEffect(() => {
     if (isDirty) {
-      const settings = watch()
-      setSettings(settings)
-      reset(settings)
+      const updated = watch()
+      setSettings(updated)
+      reset(updated)
     }
   }, [setSettings, watch, isDirty, reset])
 
+  const localeOptions: SelectOption[] = (Object.keys(Locale) as Array<keyof typeof Locale>).map((key) => ({
+    value: Locale[key],
+    label: t(`Languages.${key}`)
+  }))
+  const gameVersionOptions: SelectOption[] = (Object.keys(GameVersion) as Array<keyof typeof GameVersion>).map((key) => ({
+    value: GameVersion[key],
+    label: GameVersion[key]
+  }))
+  const gamePlatformOptions: SelectOption[] = (Object.keys(GamePlatform) as Array<keyof typeof GamePlatform>).map((key) => ({
+    value: GamePlatform[key],
+    label: GamePlatform[key]
+  }))
+  const fontSizeOptions: SelectOption[] = (Object.keys(fontSize) as Array<keyof typeof fontSize>).map((key) => ({
+    value: fontSize[key],
+    label: t(`FontSize.${key}`)
+  }))
+  const translatorOptions: SelectOption[] = (Object.keys(TranslatorType) as Array<keyof typeof TranslatorType>).map((key) => ({
+    value: TranslatorType[key],
+    label: t(`Translator.${TranslatorType[key]}.name`)
+  }))
+  const languageOptions: SelectOption[] = (Object.keys(Language) as Array<keyof typeof Language>).map((key) => ({
+    value: Language[key],
+    label: t(`Languages.${key}`)
+  }))
+  const transliterationTypeOptions: SelectOption[] = (Object.keys(TransliterationType) as Array<keyof typeof TransliterationType>).map((key) => ({
+    value: TransliterationType[key],
+    label: t(`TransliterationType.${key}`)
+  }))
+
+  const cloudProviderConfig = PROVIDER_CONFIGS[settings.translation.translator]
+
   return (
     <form className="w-full flex-grow justify-center overflow-y-auto bg-gray-950/50 p-1 text-white">
-      <Tabs selectedTabClassName="border border-white rounded-md">
-        <TabList className="m-1 cursor-pointer columns-2 border-b py-2 text-center">
-          <Tab>{t('Settings.Tabs.general')}</Tab>
-          <Tab>{t('Settings.Tabs.translation')}</Tab>
-        </TabList>
-        <TabPanel>
-          <SettingsRow>
-            <label>{t('Settings.General.language')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('general.locale', { required: true })}>
-              {(Object.keys(Locale) as Array<keyof typeof Locale>).map((key) => (
-                <option key={key} value={Locale[key]}>
-                  {t(`Languages.${key}`)}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.General.gameVersion')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('general.gameVersion', { required: true })}>
-              {(Object.keys(GameVersion) as Array<keyof typeof GameVersion>).map((key) => (
-                <option key={key} value={GameVersion[key]}>
-                  {GameVersion[key]}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.General.gamePlatform')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('general.gamePlatform', { required: true })}>
-              {(Object.keys(GamePlatform) as Array<keyof typeof GamePlatform>).map((key) => (
-                <option key={key} value={GamePlatform[key]}>
-                  {GamePlatform[key]}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.General.fontSize')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('general.fontSize', { required: true })}>
-              {(Object.keys(fontSize) as Array<keyof typeof fontSize>).map((key) => (
-                <option key={key} value={fontSize[key]}>
-                  {t(`FontSize.${key}`)}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.General.showChatWindowOnly')}</label>
-            <div className="flex-grow"></div>
-            <ToggleSwitch defaultChecked={settings.general.showChatWindowOnly} register={register('general.showChatWindowOnly')} />
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.General.showTimestamp')}</label>
-            <div className="flex-grow"></div>
-            <ToggleSwitch defaultChecked={settings.general.showTimestamp} register={register('general.showTimestamp')} />
-          </SettingsRow>
-        </TabPanel>
-        <TabPanel>
-          <SettingsRow>
-            <label>{t('Settings.Translation.translator')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('translation.translator', { required: true })}>
-              {(Object.keys(TranslatorType) as Array<keyof typeof TranslatorType>).map((key) => (
-                <option key={key} value={TranslatorType[key]}>
-                  {t(`Translator.${TranslatorType[key]}.name`)}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.Translation.sourceLanguage')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('translation.sourceLanguage', { required: true })}>
-              {(Object.keys(Language) as Array<keyof typeof Language>).map((key) => (
-                <option key={key} value={Language[key]}>
-                  {t(`Languages.${key}`)}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.Translation.destinationLanguage')}</label>
-            <div className="flex-grow"></div>
-            <select {...register('translation.destinationLanguage', { required: true })}>
-              {(Object.keys(Language) as Array<keyof typeof Language>).map((key) => (
-                <option key={key} value={Language[key]}>
-                  {t(`Languages.${key}`)}
-                </option>
-              ))}
-            </select>
-          </SettingsRow>
-          <SettingsRow>
-            <label>{t('Settings.Translation.showTransliteration')}</label>
-            <div className="flex-grow"></div>
-            <ToggleSwitch defaultChecked={settings.translation.showTransliteration} register={register('translation.showTransliteration')} />
-          </SettingsRow>
+      <Tabs defaultValue="general">
+        <TabsList>
+          <TabsTrigger value="general">{t('Settings.Tabs.general')}</TabsTrigger>
+          <TabsTrigger value="translation">{t('Settings.Tabs.translation')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="general">
+          <SettingsSelectRow label={t('Settings.General.language')} control={control} name="general.locale" options={localeOptions} />
+          <SettingsSelectRow label={t('Settings.General.gameVersion')} control={control} name="general.gameVersion" options={gameVersionOptions} />
+          <SettingsSelectRow label={t('Settings.General.gamePlatform')} control={control} name="general.gamePlatform" options={gamePlatformOptions} />
+          <SettingsSelectRow label={t('Settings.General.fontSize')} control={control} name="general.fontSize" options={fontSizeOptions} />
+          <SettingsSwitchRow label={t('Settings.General.showChatWindowOnly')} control={control} name="general.showChatWindowOnly" />
+          <SettingsSwitchRow label={t('Settings.General.showTimestamp')} control={control} name="general.showTimestamp" />
+        </TabsContent>
+        <TabsContent value="translation">
+          <SettingsSelectRow
+            label={t('Settings.Translation.translator')}
+            control={control}
+            name="translation.translator"
+            options={translatorOptions}
+          />
+          <SettingsSelectRow
+            label={t('Settings.Translation.sourceLanguage')}
+            control={control}
+            name="translation.sourceLanguage"
+            options={languageOptions}
+          />
+          <SettingsSelectRow
+            label={t('Settings.Translation.destinationLanguage')}
+            control={control}
+            name="translation.destinationLanguage"
+            options={languageOptions}
+          />
+          <SettingsSwitchRow label={t('Settings.Translation.showTransliteration')} control={control} name="translation.showTransliteration" />
           {settings.translation.showTransliteration && (
-            <SettingsRow>
-              <label>{t('Settings.Translation.transliterationType')}</label>
-              <div className="flex-grow"></div>
-              <select {...register('translation.transliterationType', { required: true })}>
-                {(Object.keys(TransliterationType) as Array<keyof typeof TransliterationType>).map((key) => (
-                  <option key={key} value={TransliterationType[key]}>
-                    {t(`TransliterationType.${key}`)}
-                  </option>
-                ))}
-              </select>
-            </SettingsRow>
+            <SettingsSelectRow
+              label={t('Settings.Translation.transliterationType')}
+              control={control}
+              name="translation.transliterationType"
+              options={transliterationTypeOptions}
+            />
           )}
-          {settings.translation.translator === TranslatorType.OpenAI && <OpenAISettings register={register} />}
-          {settings.translation.translator === TranslatorType.Gemini && <GeminiSettings register={register} />}
+          {cloudProviderConfig && <CloudProviderSettings config={cloudProviderConfig} control={control} register={register} />}
           {settings.translation.translator === TranslatorType.LocalLLM && <OpenAICompatibleAPISettings register={register} settings={settings} />}
-          {settings.translation.translator === TranslatorType.XAI && <XAISettings register={register} />}
           {settings.translation.translator === TranslatorType.DeepL && <DeepLSettings register={register} />}
-        </TabPanel>
+        </TabsContent>
       </Tabs>
     </form>
   )
