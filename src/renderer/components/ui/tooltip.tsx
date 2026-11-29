@@ -19,11 +19,14 @@ function TooltipContent({
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
-        className={cn('z-50 overflow-hidden rounded bg-gray-800 px-2 py-1.5 text-xs text-white shadow-lg', className)}
+        className={cn(
+          'z-50 overflow-hidden rounded-md border border-blue-400/20 bg-slate-900/95 px-2.5 py-1.5 text-xs text-slate-100 shadow-xl',
+          className
+        )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="fill-gray-800" />
+        <TooltipPrimitive.Arrow className="fill-slate-900" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )

@@ -14,7 +14,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'flex h-7 items-center justify-between gap-2 rounded border border-transparent bg-transparent px-2 py-0.5 text-sm text-white hover:border-gray-600/80 hover:bg-gray-900/50 focus-visible:border-blue-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+        'flex h-8 items-center justify-between gap-2 rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1 text-sm text-white transition-colors hover:border-blue-300/40 hover:bg-slate-900/75 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
         className
       )}
       {...props}
@@ -54,7 +54,7 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          'relative z-50 flex max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[8rem] flex-col overflow-hidden rounded-md border border-gray-700 bg-gray-900 text-white shadow-md',
+          'relative z-50 flex max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[8rem] flex-col overflow-hidden rounded-lg border border-blue-400/25 bg-slate-900/95 text-white shadow-xl backdrop-blur-md',
           position === 'popper' && 'data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1',
           className
         )}
@@ -78,14 +78,14 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
   return (
     <SelectPrimitive.Item
       className={cn(
-        'relative flex w-full cursor-pointer items-center rounded-sm py-1.5 pr-8 pl-2 text-sm outline-none select-none focus:bg-gray-800 focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex w-full cursor-pointer items-center rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none focus:bg-blue-500/25 focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className
       )}
       {...props}
     >
       <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Check className="h-4 w-4" />
+          <Check className="h-4 w-4 text-blue-400" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

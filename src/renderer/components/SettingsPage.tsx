@@ -1,8 +1,8 @@
 import { Control, Controller, FieldPath, useForm, UseFormRegister } from 'react-hook-form'
 import { fontSize, GamePlatform, GameVersion, Language, Locale, Settings, TranslatorType, TransliterationType } from '../../typings/types'
-import { useEffect, ReactNode } from 'react'
+import { useEffect, useState, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleHelp } from 'lucide-react'
+import { CircleHelp, Eye, EyeOff } from 'lucide-react'
 import { Combobox } from './ui/combobox'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -59,15 +59,35 @@ const PROVIDER_CONFIGS: Partial<Record<TranslatorType, ProviderConfig>> = {
 }
 
 function SettingsRow({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="m-1 flex items-center justify-between gap-2 p-1">{children}</div>
+  return <div className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-blue-400/5">{children}</div>
 }
 
 function SettingsColumn({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="m-1 flex flex-col gap-1 p-1">{children}</div>
+  return <div className="flex flex-col gap-1.5 px-2 py-1.5">{children}</div>
 }
 
 function SettingsSubtitle({ children }: { children: ReactNode }): React.ReactElement {
-  return <div className="mt-2 border-b border-gray-600/80 pb-1 text-sm font-semibold">{children}</div>
+  return (
+    <div className="mt-3 mb-1 border-b border-blue-400/20 px-2 pb-1 text-xs font-semibold tracking-wider text-blue-300 uppercase">{children}</div>
+  )
+}
+
+function PasswordInput(props: React.ComponentProps<typeof Input>): React.ReactElement {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <div className="relative flex items-center">
+      <Input type={visible ? 'text' : 'password'} className="pr-8" {...props} />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-label={visible ? 'Hide value' : 'Show value'}
+        className="absolute right-2 inline-flex h-5 w-5 items-center justify-center rounded text-slate-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+      </button>
+    </div>
+  )
 }
 
 function SettingsSelectRow({
@@ -140,7 +160,7 @@ function CloudProviderSettings({
       </SettingsColumn>
       <SettingsColumn>
         <Label>{t(config.apiKeyLabelKey)}</Label>
-        <Input {...register(config.apiKeyField)} />
+        <PasswordInput {...register(config.apiKeyField)} />
       </SettingsColumn>
     </>
   )
@@ -162,7 +182,7 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
       </SettingsColumn>
       <SettingsColumn>
         <Label>{t('Translator.LocalLLM.apiKey')}</Label>
-        <Input {...register('translation.localLLM.apiKey')} />
+        <PasswordInput {...register('translation.localLLM.apiKey')} />
       </SettingsColumn>
       <SettingsColumn>
         <TooltipProvider>
@@ -223,7 +243,7 @@ function DeepLSettings({ register }: { register: UseFormRegister<Settings> }): R
       <SettingsSubtitle>{t('Translator.DeepL.name')}</SettingsSubtitle>
       <SettingsColumn>
         <Label>{t('Translator.DeepL.apiKey')}</Label>
-        <Input {...register('translation.deepl.apiKey')} />
+        <PasswordInput {...register('translation.deepl.apiKey')} />
       </SettingsColumn>
     </>
   )
@@ -280,7 +300,7 @@ export default function SettingsPage({ settings, setSettings }: SettingsPageProp
   const cloudProviderConfig = PROVIDER_CONFIGS[settings.translation.translator]
 
   return (
-    <form className="w-full flex-grow justify-center overflow-y-auto bg-gray-950/50 p-1 text-white">
+    <form className="w-full flex-grow justify-center overflow-y-auto rounded-lg border border-blue-300/15 bg-slate-950/60 p-2.5 text-white">
       <Tabs defaultValue="general">
         <TabsList>
           <TabsTrigger value="general">{t('Settings.Tabs.general')}</TabsTrigger>

@@ -42,28 +42,38 @@ export default function ChatWindow({
   }, [messages, hovered])
 
   return (
-    <div ref={chatWindowDivRef} className="w-full flex-grow overflow-y-auto bg-gray-950/50 p-1 wrap-break-word [word-spacing:0.15rem]">
-      <div>
-        <span className="block pb-1 text-white">
-          {t('Messages.welcomeMessage')}
-          <br />
-          {t('Messages.version')} {appUpdateInfo?.currentVersion}
-          <br />
-          {'Twitter: '}
-          <a href="https://twitter.com/usami_pso2ngs" rel="noreferrer" target="_blank" className="underline">
-            @usami_pso2ngs
-          </a>
+    <div
+      ref={chatWindowDivRef}
+      className="w-full flex-grow overflow-y-auto rounded-lg border border-blue-300/15 bg-slate-950/60 p-2 wrap-break-word [word-spacing:0.15rem]"
+    >
+      <div className="space-y-1.5">
+        <div className="mb-1.5 border-b border-blue-300/15 pb-1.5 text-xs leading-snug text-slate-200">
+          <div className="font-medium text-blue-100">{t('Messages.welcomeMessage')}</div>
+          <div className="text-slate-300/90">
+            {t('Messages.version')} {appUpdateInfo?.currentVersion} · Twitter:{' '}
+            <a
+              href="https://twitter.com/usami_pso2ngs"
+              rel="noreferrer"
+              target="_blank"
+              className="text-blue-300 underline underline-offset-2 hover:text-blue-200"
+            >
+              @usami_pso2ngs
+            </a>
+          </div>
           {appUpdateInfo?.updateAvailable && (
-            <>
-              <br />
-              {t('Messages.updateAvailable')}
-              <br />
-              <a href="https://github.com/lai19190/pso2ngs-chat-translator/releases" rel="noreferrer" target="_blank" className="underline">
-                https://github.com/lai19190/pso2ngs-chat-translator/releases
+            <div className="mt-1 rounded border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-amber-200">
+              {t('Messages.updateAvailable')}{' '}
+              <a
+                href="https://github.com/lai19190/pso2ngs-chat-translator/releases"
+                rel="noreferrer"
+                target="_blank"
+                className="text-amber-100 underline underline-offset-2 hover:text-white"
+              >
+                GitHub Releases
               </a>
-            </>
+            </div>
           )}
-        </span>
+        </div>
         {messages?.map(renderMessage)}
       </div>
       <div ref={messagesEndRef} />
@@ -110,46 +120,45 @@ export default function ChatWindow({
     const formattedTime = showTimestamp ? formatTimestamp(message.timestamp) : null
     const groupLabel = t(`ChatGroup.${message.group}`, { defaultValue: message.group })
     return (
-      <>
-        {formattedTime && `[${formattedTime}] `}[{groupLabel}] [{message.name}] <br />
-      </>
+      <span className="block text-[0.85em] font-medium opacity-80">
+        {formattedTime && `[${formattedTime}] `}[{groupLabel}] [{message.name}]
+      </span>
     )
   }
 
   function renderChatMessage(message: ChatMessage): React.ReactElement {
     return (
-      <span key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+      <div key={message.id} style={{ color: getChatGroupColor(message.group) }} className="leading-snug whitespace-pre-wrap">
         {renderMessageHeader(message)}
         <span>{message.translation}</span>
         {showTransliteration && message.transliteration && (
-          <>
-            <br />
-            <span className="border-b-1 border-solid">{parseTransliteration(message.transliteration)}</span>
-          </>
+          <div className={`mt-1 border-l-2 border-current/40 pl-2 leading-relaxed text-slate-200/85 ${transliterationFontClassName}`}>
+            {parseTransliteration(message.transliteration)}
+          </div>
         )}
-      </span>
+      </div>
     )
   }
 
   function renderStampMessage(message: StampMessage): React.ReactElement {
     const stampDisplayName = message.translation ?? message.stampName
     return (
-      <span key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+      <div key={message.id} style={{ color: getChatGroupColor(message.group) }} className="leading-snug whitespace-pre-wrap">
         {renderMessageHeader(message)}
         <span>
           {t('Messages.stamp', { id: message.stampId })}
           {stampDisplayName ? ` ${stampDisplayName}` : ''}
         </span>
-      </span>
+      </div>
     )
   }
 
   function renderSymbolArtMessage(message: SymbolArtMessage): React.ReactElement {
     return (
-      <div key={message.id} style={{ color: getChatGroupColor(message.group) }} className="block pb-1 whitespace-pre-wrap">
+      <div key={message.id} style={{ color: getChatGroupColor(message.group) }} className="leading-snug whitespace-pre-wrap">
         {renderMessageHeader(message)}
         {message.imageDataUrl ? (
-          <div className="my-1 w-3/5 max-w-[320px] rounded bg-white p-1">
+          <div className="my-1.5 w-3/5 max-w-[320px] overflow-hidden rounded-md border border-white/15 bg-white p-1 shadow-sm">
             <img src={message.imageDataUrl} alt={t('Messages.symbolArt', { id: message.symbolArtId })} className="block h-auto w-full" />
           </div>
         ) : (
@@ -169,10 +178,15 @@ export default function ChatWindow({
 
   function renderSystemMessage(systemMessage: SystemMessage): React.ReactElement {
     return (
-      <span key={systemMessage.id} style={{ color: '#D0F0F0' }} className="block pb-1">
-        [{t('ChatGroup.SYSTEM')}] {t(systemMessage.message)} <br />
-        {t(systemMessage.error?.message ?? '')}
-      </span>
+      <div key={systemMessage.id} style={{ color: '#D0F0F0' }} className="leading-snug">
+        <span className="font-medium opacity-85">[{t('ChatGroup.SYSTEM')}]</span> {t(systemMessage.message)}
+        {systemMessage.error?.message && (
+          <>
+            <br />
+            <span className="text-rose-300">{t(systemMessage.error.message)}</span>
+          </>
+        )}
+      </div>
     )
   }
 
@@ -185,7 +199,7 @@ export default function ChatWindow({
         const children = domToReact(domNode.children as DOMNode[], options)
         switch (domNode.name) {
           case 'rt':
-            return <rt className={`${transliterationFontClassName} pt-1`}>{children}</rt>
+            return <rt className="text-[0.68em] leading-none opacity-90">{children}</rt>
           case 'ruby':
             return <ruby>{children}</ruby>
           case 'rp':

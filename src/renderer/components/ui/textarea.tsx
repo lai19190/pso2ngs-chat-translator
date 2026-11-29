@@ -6,7 +6,7 @@ function Textarea({ className, ...props }: React.ComponentProps<'textarea'>): Re
   return (
     <textarea
       className={cn(
-        'flex w-full rounded border border-gray-600/80 bg-transparent px-2 py-1 text-sm text-white placeholder:text-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50',
+        'flex w-full rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1.5 text-sm text-white transition-colors placeholder:text-slate-400 hover:border-blue-300/35 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         className
       )}
       {...props}

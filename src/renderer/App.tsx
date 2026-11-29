@@ -63,23 +63,30 @@ export default function App(): React.ReactElement {
   }, [])
 
   if (!settings) {
-    return <div>Loading...</div>
+    return (
+      <div className="font-ngs flex h-screen w-screen items-center justify-center rounded-xl border border-blue-300/20 bg-gradient-to-b from-blue-500/30 to-blue-600/20 p-1 text-sm text-blue-100/80 shadow-2xl">
+        Loading...
+      </div>
+    )
   }
 
   const onTranslationWindow = content === MainWindowContent.TRANSLATION
   const onSettingsWindow = content === MainWindowContent.SETTINGS
+  const showTitleBar = hovered || onSettingsWindow
   const showAllWindows = hovered || !settings.general.showChatWindowOnly
 
   return (
     <div
-      className={`font-ngs flex h-screen w-screen flex-col overflow-hidden rounded-lg bg-blue-500/30 p-1.5 ${systemFontClassName}`}
+      className={`font-ngs flex h-screen w-screen flex-col overflow-hidden rounded-xl border border-blue-300/20 bg-gradient-to-b from-blue-500/30 to-blue-600/20 p-1 shadow-2xl ${systemFontClassName}`}
       // tracking JP IME Composition State, avoid unexpcted unhovering
       onCompositionStart={onHovered}
       onCompositionUpdate={onHovered}
       onMouseOver={onHovered}
       onMouseLeave={onUnhovered}
     >
-      <TitleBar content={content} setContent={setContent} onSaveSettingToStore={onSaveSettingToStore} />
+      <Activity mode={showTitleBar ? 'visible' : 'hidden'}>
+        <TitleBar content={content} setContent={setContent} onSaveSettingToStore={onSaveSettingToStore} />
+      </Activity>
       <Activity mode={onTranslationWindow ? 'visible' : 'hidden'}>
         <ChatWindow
           messages={messages}

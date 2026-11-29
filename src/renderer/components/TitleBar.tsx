@@ -47,42 +47,54 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
     }
   }
 
-  const actions: TitleBarAction[] = [
+  const actions: (TitleBarAction & { className?: string })[] = [
     {
       key: 'pause',
       label: isPaused ? t('TitleBar.resumeTranslation') : t('TitleBar.pauseTranslation'),
-      icon: isPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />,
-      onClick: onClickPause
+      icon: isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />,
+      onClick: onClickPause,
+      className: isPaused ? 'bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 hover:text-amber-100' : undefined
     },
     {
       key: 'settings',
       label: t('TitleBar.settings'),
-      icon: <Settings className="h-5 w-5" />,
-      onClick: onClickSettings
+      icon: <Settings className="h-4 w-4" />,
+      onClick: onClickSettings,
+      className: content === MainWindowContent.SETTINGS ? 'bg-blue-400/25 text-white hover:bg-blue-400/35' : undefined
     },
     {
       key: 'minimize',
       label: t('TitleBar.minimize'),
-      icon: <Minus className="h-5 w-5" />,
+      icon: <Minus className="h-4 w-4" />,
       onClick: () => window.api.minimizeWindow()
     },
     {
       key: 'close',
       label: t('TitleBar.close'),
-      icon: <X className="h-5 w-5" />,
-      onClick: () => window.api.closeWindow()
+      icon: <X className="h-4 w-4" />,
+      onClick: () => window.api.closeWindow(),
+      className: 'hover:bg-red-500/25 hover:text-red-200'
     }
   ]
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-10 w-full flex-row items-center">
+      <div className="mb-1 flex h-9 w-full shrink-0 flex-row items-center gap-1 px-1">
         {/* @ts-expect-error WebkitAppRegion is an Electron CSS property */}
-        <div style={{ WebkitAppRegion: 'drag' }} className="h-full flex-grow" />
+        <div style={{ WebkitAppRegion: 'drag' }} className="flex h-full flex-grow items-center select-none">
+          {isPaused && <span className="rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-amber-200">PAUSED</span>}
+        </div>
         {actions.map((action) => (
           <Tooltip key={action.key}>
             <TooltipTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label={action.label} onClick={action.onClick}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={`h-8 w-8 ${action.className ?? ''}`}
+                aria-label={action.label}
+                onClick={action.onClick}
+              >
                 {action.icon}
               </Button>
             </TooltipTrigger>

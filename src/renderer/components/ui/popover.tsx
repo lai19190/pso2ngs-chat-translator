@@ -20,7 +20,10 @@ function PopoverContent({
       <PopoverPrimitive.Content
         align={align}
         sideOffset={sideOffset}
-        className={cn('z-50 w-72 rounded-md border border-gray-700 bg-gray-900 p-1 text-white shadow-md outline-none', className)}
+        className={cn(
+          'z-50 w-72 rounded-lg border border-blue-400/25 bg-slate-900/95 p-1 text-white shadow-xl backdrop-blur-md outline-none',
+          className
+        )}
         {...props}
       />
     </PopoverPrimitive.Portal>

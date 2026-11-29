@@ -45,9 +45,9 @@ export default function InputWindow(): React.ReactElement {
   }
 
   return (
-    <div className="mt-1.5 h-20 w-full bg-gray-950/50 p-1.5">
+    <div className="mt-1.5 h-20 w-full shrink-0 rounded-lg border border-blue-300/15 bg-slate-950/60 px-2.5 py-2 transition-colors focus-within:border-blue-400/50 focus-within:bg-slate-950/75">
       <Textarea
-        className="h-full w-full resize-none border-0 p-0 text-[length:inherit] text-white [word-spacing:0.15rem] focus-visible:outline-none"
+        className="h-full w-full resize-none border-0 bg-transparent p-0 text-[length:inherit] text-white [word-spacing:0.15rem] placeholder:text-slate-400/80 focus-visible:ring-0 focus-visible:outline-none"
         placeholder={t('Messages.inputPlaceholder')}
         value={inputValue}
         onChange={(event: React.ChangeEvent<HTMLTextAreaElement>): void => {

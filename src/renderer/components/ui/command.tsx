@@ -5,16 +5,16 @@ import { Search } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>): React.ReactElement {
-  return <CommandPrimitive className={cn('flex h-full w-full flex-col overflow-hidden rounded-md bg-gray-900 text-white', className)} {...props} />
+  return <CommandPrimitive className={cn('flex h-full w-full flex-col overflow-hidden rounded-md bg-transparent text-white', className)} {...props} />
 }
 
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>): React.ReactElement {
   return (
-    <div className="flex items-center border-b border-gray-700 px-2">
-      <Search className="mr-2 h-4 w-4 shrink-0 text-gray-400" />
+    <div className="flex items-center border-b border-blue-400/20 px-2">
+      <Search className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
       <CommandPrimitive.Input
         className={cn(
-          'flex h-8 w-full rounded-md bg-transparent py-1.5 text-sm text-white outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-8 w-full rounded-md bg-transparent py-1.5 text-sm text-white outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         {...props}
@@ -47,7 +47,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.Item
       className={cn(
-        'relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-gray-800 data-[selected=true]:text-white',
+        'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-blue-500/25 data-[selected=true]:text-white',
         className
       )}
       {...props}
