@@ -45,7 +45,7 @@ function ToggleSwitch({
 // OpenAI Settings Section
 function OpenAISettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
   const { t } = useTranslation()
-  const openAIModelIDs = ['gpt-5-nano', 'gpt-5-mini', 'gpt-4.1-nano', 'gpt-4.1-mini']
+  const openAIModelIDs = ['gpt-6-luna', 'gpt-5.6-luna']
 
   return (
     <>
@@ -72,7 +72,7 @@ function OpenAISettings({ register }: { register: UseFormRegister<Settings> }): 
 // Gemini Settings Section
 function GeminiSettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
   const { t } = useTranslation()
-  const geminiModelIDs = ['gemini-2.5-flash-lite']
+  const geminiModelIDs = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']
 
   return (
     <>
@@ -176,7 +176,7 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
 // XAI Settings Section
 function XAISettings({ register }: { register: UseFormRegister<Settings> }): React.ReactElement {
   const { t } = useTranslation()
-  const xaiModelIDs = ['grok-4-1-fast-non-reasoning', 'grok-4-fast-non-reasoning']
+  const xaiModelIDs = ['grok-4.20-0309-non-reasoning']
 
   return (
     <>
