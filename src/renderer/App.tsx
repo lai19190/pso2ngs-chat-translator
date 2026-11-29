@@ -1,7 +1,7 @@
 import ChatWindow from './components/ChatWindow'
 import InputWindow from './components/InputWindow'
 import TitleBar from './components/TitleBar'
-import { useState, useEffect, Activity } from 'react'
+import { useState, useEffect, useRef, Activity } from 'react'
 import { AppMessage, MainWindowContent, Settings, fontSize, AppUpdateInfo } from '../typings/types'
 import SettingsPage from './components/SettingsPage'
 import i18next from 'i18next'
@@ -15,7 +15,15 @@ export default function App(): React.ReactElement {
 
   const { systemFontClassName, transliterationFontClassName } = getFontSize(settings)
 
-  let hoveredTimeout: NodeJS.Timeout | null = null
+  const hoveredTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (hoveredTimeoutRef.current) {
+        clearTimeout(hoveredTimeoutRef.current)
+      }
+    }
+  }, [])
 
   // fetch settings from store at start
   useEffect(() => {
@@ -93,13 +101,18 @@ export default function App(): React.ReactElement {
 
   function onHovered(): void {
     setHovered(true)
-    if (hoveredTimeout) {
-      clearTimeout(hoveredTimeout)
+    if (hoveredTimeoutRef.current) {
+      clearTimeout(hoveredTimeoutRef.current)
+      hoveredTimeoutRef.current = null
     }
   }
 
   function onUnhovered(): void {
-    hoveredTimeout = setTimeout(() => {
+    if (hoveredTimeoutRef.current) {
+      clearTimeout(hoveredTimeoutRef.current)
+    }
+    hoveredTimeoutRef.current = setTimeout(() => {
+      hoveredTimeoutRef.current = null
       setHovered(false)
     }, 1000)
   }
