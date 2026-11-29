@@ -42,15 +42,17 @@ export default function App(): React.ReactElement {
   // receive new chat message
   useEffect(() => {
     const cleanup = window.api.onNewMessage((message: AppMessage) => {
-      const newMessages = [...(messages ?? []), message]
-      // limit array size to 100 for performance
-      if (newMessages.length > 100) {
-        newMessages.shift()
-      }
-      setMessages(newMessages)
+      setMessages((prev) => {
+        const newMessages = [...(prev ?? []), message]
+        // limit array size to 100 for performance
+        if (newMessages.length > 100) {
+          newMessages.shift()
+        }
+        return newMessages
+      })
     })
     return cleanup
-  }, [messages])
+  }, [])
 
   if (!settings) {
     return <div>Loading...</div>
