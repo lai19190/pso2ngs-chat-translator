@@ -4,7 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { ChatServiceController } from './chat-service-controller'
 import { SettingsManager } from './settings-manager'
-import { AppDataService } from './app-data/app-data-service'
+import { AppDataService, isNewerVersion } from './app-data/app-data-service'
 import { AppUpdateInfo, Settings } from '../typings/types'
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer'
 
@@ -61,7 +61,7 @@ app.whenReady().then(async () => {
     const currentVersion = app.getVersion()
     await appDataService.refresh()
     const latestVersion = appDataService.getLatestVersion()
-    const updateAvailable = latestVersion > currentVersion
+    const updateAvailable = isNewerVersion(latestVersion, currentVersion)
     return { currentVersion, updateAvailable }
   })
 

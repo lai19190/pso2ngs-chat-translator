@@ -4,6 +4,32 @@ import { Language } from '../../typings/types'
 
 export const REMOTE_APP_DATA_URL = 'https://lai19190.github.io/pso2ngs-chat-translator/app-data.json'
 
+/** Returns true if `latestVersion` is strictly newer than `currentVersion` using semver comparison. */
+export function isNewerVersion(latestVersion: string, currentVersion: string): boolean {
+  const parse = (version: string): { parts: number[]; hasPrerelease: boolean } => {
+    const cleaned = version.trim().replace(/^v/i, '')
+    const [core, prerelease] = cleaned.split('-', 2)
+    const parts = core.split('.').map((part) => {
+      const parsed = Number.parseInt(part, 10)
+      return Number.isNaN(parsed) ? 0 : parsed
+    })
+    return { parts, hasPrerelease: Boolean(prerelease) }
+  }
+
+  const latest = parse(latestVersion)
+  const current = parse(currentVersion)
+  const maxLength = Math.max(latest.parts.length, current.parts.length)
+
+  for (let i = 0; i < maxLength; i++) {
+    const l = latest.parts[i] ?? 0
+    const c = current.parts[i] ?? 0
+    if (l > c) return true
+    if (l < c) return false
+  }
+
+  return !latest.hasPrerelease && current.hasPrerelease
+}
+
 export type StampMaps = {
   ja: Record<string, string>
   en: Record<string, string>

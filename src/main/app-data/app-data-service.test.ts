@@ -1,5 +1,5 @@
 import { Language } from '../../typings/types'
-import { AppDataService } from './app-data-service'
+import { AppDataService, isNewerVersion } from './app-data-service'
 
 describe('AppDataService', () => {
   const originalFetch = global.fetch
@@ -99,5 +99,16 @@ describe('AppDataService', () => {
     expect(invalidUpdated).toBe(false)
     expect(service.getLatestVersion()).toBe('1.1.10')
     expect(service.getStampInfo(1, Language.English)).toEqual({ name: 'STP: Ash - Hello!', language: Language.English })
+  })
+
+  test('isNewerVersion compares semantic versions numerically', () => {
+    expect(isNewerVersion('1.1.9', '1.1.10')).toBe(false)
+    expect(isNewerVersion('1.1.10', '1.1.10')).toBe(false)
+    expect(isNewerVersion('1.1.11', '1.1.10')).toBe(true)
+    expect(isNewerVersion('1.2.0', '1.1.10')).toBe(true)
+    expect(isNewerVersion('2.0.0', '1.9.9')).toBe(true)
+    expect(isNewerVersion('v1.2.0', '1.1.10')).toBe(true)
+    expect(isNewerVersion('1.2.0', '1.2.0-beta.1')).toBe(true)
+    expect(isNewerVersion('1.2.0-beta.1', '1.2.0')).toBe(false)
   })
 })
