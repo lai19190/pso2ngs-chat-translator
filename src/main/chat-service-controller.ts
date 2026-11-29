@@ -26,8 +26,8 @@ export class ChatServiceController {
   private mainWindow: BrowserWindow
 
   private settings: Settings
-  private chatLogTailer: ChatLogTailer
-  private translator: Translator
+  private chatLogTailer?: ChatLogTailer
+  private translator?: Translator
   private symbolArtRenderer = new SymbolArtRenderer()
   private appDataService: AppDataService
 
@@ -52,9 +52,13 @@ export class ChatServiceController {
     void this.appDataService.refresh()
 
     this.settings = settings
-    const { chatLogTailer, translator } = this.start(settings)
-    this.chatLogTailer = chatLogTailer
-    this.translator = translator
+    try {
+      const { chatLogTailer, translator } = this.start(settings)
+      this.chatLogTailer = chatLogTailer
+      this.translator = translator
+    } catch {
+      // Error notification is already sent by start()
+    }
   }
 
   start(settings: Settings): {
@@ -103,16 +107,21 @@ export class ChatServiceController {
   }
 
   stop(): void {
-    this.chatLogTailer.stopTailing()
+    this.chatLogTailer?.stopTailing()
   }
 
-  async restart(settings: Settings): Promise<void> {
+  restart(settings: Settings): void {
     this.stop()
     this.settings = settings
     this.stampTranslationCache.clear()
-    const { chatLogTailer, translator } = this.start(settings)
-    this.chatLogTailer = chatLogTailer
-    this.translator = translator
+    try {
+      const { chatLogTailer, translator } = this.start(settings)
+      this.chatLogTailer = chatLogTailer
+      this.translator = translator
+    } catch {
+      this.chatLogTailer = undefined
+      this.translator = undefined
+    }
   }
 
   async notifyNewChatMessage(message: ChatMessage | StampMessage | SymbolArtMessage): Promise<void> {
@@ -135,13 +144,11 @@ export class ChatServiceController {
 
       if (isSymbolArtMessage(message)) {
         try {
-          const cacheDirectory = join(
-            app.getPath('documents'),
-            'SEGA',
-            this.chatLogTailer.getGamePlatformFolder(this.settings),
-            'symbolarts',
-            'cache'
-          )
+          const platformFolder = this.chatLogTailer?.getGamePlatformFolder(this.settings)
+          if (!platformFolder) {
+            return
+          }
+          const cacheDirectory = join(app.getPath('documents'), 'SEGA', platformFolder, 'symbolarts', 'cache')
           message.imageDataUrl = await this.symbolArtRenderer.render(message.symbolArtId, cacheDirectory)
         } catch (error) {
           const isMissingCacheFile = typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
@@ -160,6 +167,9 @@ export class ChatServiceController {
       // or if the detection is not reliable
       // handle zh-CN and zh-TW cases for Chinese
       if (!detectedLanguageResult.isReliable() || !this.settings.translation.destinationLanguage.startsWith(detectedLanguageResult.language)) {
+        if (!this.translator) {
+          throw new Error('Translator not initialized')
+        }
         translatedChatMessage = await this.translator.translateToDestinationLanguage(chatMessage)
       }
       chatMessage.translation = translatedChatMessage
@@ -240,6 +250,9 @@ export class ChatServiceController {
     }
 
     try {
+      if (!this.translator) {
+        throw new Error('Translator not initialized')
+      }
       const translatedText = await this.translator.translateToDestinationLanguage({
         id: message.id,
         group: message.group,
