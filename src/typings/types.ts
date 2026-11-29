@@ -158,8 +158,8 @@ export enum TranslatorType {
   DeepL = 'DeepL',
   OpenAI = 'OpenAI',
   Gemini = 'Gemini',
-  LocalLLM = 'LocalLLM',
-  XAI = 'XAI'
+  XAI = 'XAI',
+  LocalLLM = 'LocalLLM'
 }
 
 export type TranslatorUserMessageInput = {
