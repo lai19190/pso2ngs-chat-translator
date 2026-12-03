@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Switch } from './ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Textarea } from './ui/textarea'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
 
 export type SettingsPageProps = {
   settings: Settings
@@ -168,6 +167,7 @@ function CloudProviderSettings({
 
 function OpenAICompatibleAPISettings({ register, settings }: { register: UseFormRegister<Settings>; settings: Settings }): React.ReactElement {
   const { t } = useTranslation()
+  const [showModelOptionsHelp, setShowModelOptionsHelp] = useState(false)
 
   return (
     <>
@@ -185,42 +185,31 @@ function OpenAICompatibleAPISettings({ register, settings }: { register: UseForm
         <PasswordInput {...register('translation.localLLM.apiKey')} />
       </SettingsColumn>
       <SettingsColumn>
-        <TooltipProvider>
-          <div className="flex items-center gap-1">
-            <Label>{t('Translator.LocalLLM.modelOptions')}</Label>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t('Translator.LocalLLM.modelOptionsHelp')}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-gray-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
-                >
-                  <CircleHelp aria-hidden="true" size={16} />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="bottom"
-                align="start"
-                sideOffset={4}
-                collisionPadding={8}
-                avoidCollisions
-                className="w-80 overflow-y-auto p-2 break-words whitespace-normal"
-                style={{
-                  maxWidth: 'var(--radix-popper-available-width)',
-                  maxHeight: 'var(--radix-popper-available-height)'
-                }}
-              >
-                <p>{t('Translator.LocalLLM.modelOptionsHelp')}</p>
-                <pre className="mt-1 overflow-x-auto rounded bg-gray-950 p-2 text-[11px]">
-                  <code>{t('Translator.LocalLLM.modelOptionsExample')}</code>
-                </pre>
-                <p className="mt-1">
-                  {t('Translator.LocalLLM.modelOptionsLanguagePlaceholder')} <code>{'{{{language}}}'}</code>
-                </p>
-              </TooltipContent>
-            </Tooltip>
+        <div className="flex items-center gap-1">
+          <Label>{t('Translator.LocalLLM.modelOptions')}</Label>
+          <button
+            type="button"
+            aria-expanded={showModelOptionsHelp}
+            aria-label={t('Translator.LocalLLM.modelOptionsHelp')}
+            onClick={() => setShowModelOptionsHelp((prev) => !prev)}
+            className={`inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 ${
+              showModelOptionsHelp ? 'text-blue-300' : 'text-gray-300 hover:text-white'
+            }`}
+          >
+            <CircleHelp aria-hidden="true" size={16} />
+          </button>
+        </div>
+        {showModelOptionsHelp && (
+          <div className="rounded-md border border-blue-400/20 bg-slate-900/90 p-2 text-xs break-words text-slate-200">
+            <p>{t('Translator.LocalLLM.modelOptionsHelp')}</p>
+            <pre className="mt-1 overflow-x-auto rounded bg-gray-950 p-2 text-[11px]">
+              <code>{t('Translator.LocalLLM.modelOptionsExample')}</code>
+            </pre>
+            <p className="mt-1">
+              {t('Translator.LocalLLM.modelOptionsLanguagePlaceholder')} <code>{'{{{language}}}'}</code>
+            </p>
           </div>
-        </TooltipProvider>
+        )}
         <Textarea
           className="font-mono text-sm leading-5"
           rows={8}

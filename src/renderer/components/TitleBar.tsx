@@ -98,7 +98,9 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
                 {action.icon}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{action.label}</TooltipContent>
+            <TooltipContent side="bottom" collisionPadding={8}>
+              {action.label}
+            </TooltipContent>
           </Tooltip>
         ))}
       </div>
