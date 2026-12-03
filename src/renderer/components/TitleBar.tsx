@@ -79,9 +79,9 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="mb-1 flex h-9 w-full shrink-0 flex-row items-center gap-1 px-1">
+      <div className="mb-1 flex h-9 w-full shrink-0 flex-row items-center gap-1 px-1 select-none">
         {/* @ts-expect-error WebkitAppRegion is an Electron CSS property */}
-        <div style={{ WebkitAppRegion: 'drag' }} className="flex h-full flex-grow items-center select-none">
+        <div style={{ WebkitAppRegion: 'drag' }} className="flex h-full flex-grow items-center">
           {isPaused && <span className="rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-amber-200">PAUSED</span>}
         </div>
         {actions.map((action) => (

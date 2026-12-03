@@ -14,7 +14,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'flex h-8 items-center justify-between gap-2 rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1 text-sm text-white transition-colors hover:border-blue-300/40 hover:bg-slate-900/75 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+        'flex h-8 items-center justify-between gap-2 rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1 text-sm text-white transition-colors select-none hover:border-blue-300/40 hover:bg-slate-900/75 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
         className
       )}
       {...props}

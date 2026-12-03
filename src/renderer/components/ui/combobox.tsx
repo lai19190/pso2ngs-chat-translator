@@ -52,7 +52,7 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            'flex h-8 w-full items-center justify-between rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1 text-left text-sm text-white transition-colors hover:border-blue-300/40 hover:bg-slate-900/75 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none',
+            'flex h-8 w-full items-center justify-between rounded-md border border-blue-300/20 bg-slate-900/50 px-2.5 py-1 text-left text-sm text-white transition-colors select-none hover:border-blue-300/40 hover:bg-slate-900/75 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-400/40 focus-visible:outline-none',
             !value && 'text-slate-400',
             className
           )}
