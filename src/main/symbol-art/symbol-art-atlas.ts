@@ -19,14 +19,14 @@ export type AtlasCell = {
 
 const SHAPE_RANGES: ReadonlyArray<{ start: number; end: number; offset: number }> = [
   { start: 0, end: 79, offset: 0 }, // Characters
-  { start: 240, end: 291, offset: 16 }, // Basic Diagram
-  { start: 320, end: 358, offset: 0 }, // Lines
-  { start: 400, end: 438, offset: -16 }, // Ink
-  { start: 480, end: 516, offset: 32 }, // Gradients
-  { start: 560, end: 584, offset: 16 }, // Fractals
-  { start: 608, end: 612, offset: 16 }, // Marks
+  { start: 240, end: 301, offset: 16 }, // Basic Diagram
+  { start: 320, end: 383, offset: 0 }, // Lines
+  { start: 400, end: 463, offset: -16 }, // Ink
+  { start: 480, end: 543, offset: 32 }, // Gradients
+  { start: 560, end: 607, offset: 16 }, // Fractals
+  { start: 608, end: 623, offset: 16 }, // Marks
   { start: 640, end: 703, offset: 0 }, // Game Symbols
-  { start: 720, end: 753, offset: 240 } // Pictures
+  { start: 720, end: 767, offset: 240 } // Pictures
 ]
 
 const SHAPE_MAPPING = new Map<number, AtlasCell>()

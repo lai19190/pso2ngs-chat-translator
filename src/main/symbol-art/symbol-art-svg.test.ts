@@ -10,7 +10,14 @@ describe('Symbol Art Atlas & SVG', () => {
     expect(mapSymbolIdToAtlasCell(720)).toEqual({ sheet: 3, x: 0, y: 12 })
     expect(mapSymbolIdToAtlasCell(9999)).toBeUndefined()
     expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(0)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(301)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(369)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(383)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(463)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(543)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(623)).toBe(true)
     expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(753)).toBe(true)
+    expect(SUPPORTED_ATLAS_SYMBOL_IDS.has(767)).toBe(true)
   })
 
   test('encodePngRgba and decodePngRgba round-trip pixel data', () => {
@@ -33,6 +40,10 @@ describe('Symbol Art Atlas & SVG', () => {
     const monoDecoded = decodePngRgba(Buffer.from(monoDataUrl.replace('data:image/png;base64,', ''), 'base64'))
     expect(monoDecoded.width).toBe(64)
     expect(monoDecoded.height).toBe(64)
+
+    const line369DataUrl = await atlas.getTextureDataUrl(369)
+    const line369Decoded = decodePngRgba(Buffer.from(line369DataUrl.replace('data:image/png;base64,', ''), 'base64'))
+    expect(line369Decoded.data.some((value, index) => index % 4 === 3 && value > 0)).toBe(true)
   })
 
   test('filterToSupportedSymbolTextures filters out unsupported symbols', () => {
