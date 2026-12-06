@@ -9,7 +9,7 @@
     "email": "24654570+lai19190@users.noreply.github.com"
   },
   "copyright": "Copyright© lai19190",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",

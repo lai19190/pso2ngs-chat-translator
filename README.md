@@ -45,8 +45,9 @@ A multi-language chat translator for the Japanese MMORPG **Phantasy Star Online 
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE).
+This project is licensed under the [GNU General Public License v3.0](./LICENSE).
 
 ## Acknowledgments
 
-This project is inspired by [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
+- This project is inspired by [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
+- Symbol art textures and symbol ID mappings are derived from [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for details.

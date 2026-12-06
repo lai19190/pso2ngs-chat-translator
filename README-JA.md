@@ -45,8 +45,9 @@
 
 ## ライセンス
 
-このプロジェクトは [MITライセンス](./LICENSE) のもとで公開されています。
+このプロジェクトは [GNU General Public License v3.0](./LICENSE) のもとで公開されています。
 
 ## 謝辞
 
-このプロジェクトは [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/) にインスピレーションを得た
+- このプロジェクトは [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/) にインスピレーションを得た
+- シンボルアートテクスチャおよびシンボルIDマッピングは [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0) をベースにしています。詳細は [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) をご覧ください。

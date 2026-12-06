@@ -46,8 +46,9 @@
 
 ## 授權條款
 
-本專案依照 [MIT 授權條款](./LICENSE) 授權。
+本專案依照 [GNU General Public License v3.0](./LICENSE) 授權。
 
 ## 致謝
 
-本專案靈感來自 [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
+- 本專案靈感來自 [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
+- Symbol Art 貼圖與符號 ID 對應表衍生自 [OpenSAE](https://github.com/kodemum/OpenSAE)（`Copyright (c) 2024 kodemum`，GPL-3.0）。詳情請參閱 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
