@@ -12,7 +12,7 @@ A multi-language chat translator for the Japanese MMORPG **Phantasy Star Online 
 ## Features
 
 - **Real-time Translation**: Translate chat messages to and from multiple languages.
-- **Symbol Art Rendering**: Display cached PSO2 symbol art in chat.
+- **Symbol Art Rendering**: Display symbol art in chat.
 - **Translator Options**:
   - Google Translate
   - DeepL
@@ -50,4 +50,4 @@ This project is licensed under the [GNU General Public License v3.0](./LICENSE).
 ## Acknowledgments
 
 - This project is inspired by [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
-- Symbol art textures and symbol ID mappings are derived from [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for details.
+- Symbol art textures and symbol ID mappings are derived from [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0).

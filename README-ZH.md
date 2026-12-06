@@ -6,8 +6,8 @@
 
 ## 介面
 
-![介面](/docs/images/user_interface.png)
-![設定](/docs/images/settings.png)
+![介面](/docs/images/user_interface_zh.png)
+![設定](/docs/images/settings_zh.png)
 
 ## 功能特色
 
@@ -21,7 +21,7 @@
   - OpenAI 相容 API（例如 Ollama 或其他相容的託管端點）
 
 - **日語羅馬字支援**：可將日文轉寫為羅馬拼音（振假名、送假名）
-- **Symbol Art顯示**：在聊天視窗中顯示快取的 PSO2 Symbol Art。
+- **Symbol Art顯示**：在聊天視窗中顯示 Symbol Art。
 
 ## 安裝方式
 
@@ -51,4 +51,4 @@
 ## 致謝
 
 - 本專案靈感來自 [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/)
-- Symbol Art 貼圖與符號 ID 對應表衍生自 [OpenSAE](https://github.com/kodemum/OpenSAE)（`Copyright (c) 2024 kodemum`，GPL-3.0）。詳情請參閱 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+- Symbol Art 貼圖與符號 ID 對應表衍生自 [OpenSAE](https://github.com/kodemum/OpenSAE)（`Copyright (c) 2024 kodemum`，GPL-3.0）

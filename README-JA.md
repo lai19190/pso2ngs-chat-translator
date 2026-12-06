@@ -6,8 +6,8 @@
 
 ## ユーザインタフェース
 
-![ユーザインタフェース](/docs/images/user_interface.png)
-![設定](/docs/images/settings.png)
+![ユーザインタフェース](/docs/images/user_interface_ja.png)
+![設定](/docs/images/settings_ja.png)
 
 ## 機能
 
@@ -20,7 +20,7 @@
   - Grok
   - OpenAI互換API（例：Ollamaや互換性のあるホスト型エンドポイント）
 - **ローマ字変換対応**：日本語をローマ字に変換可能（振り仮名・送り仮名）
-- **シンボルアート表示**：キャッシュ済みのPSO2シンボルアートをチャットに表示。
+- **シンボルアート表示**：シンボルアートをチャットに表示。
 
 ## インストール
 
@@ -50,4 +50,4 @@
 ## 謝辞
 
 - このプロジェクトは [Chat-Translation-Tool](https://github.com/BigCuteDonut/Chat-Translation-Tool/) にインスピレーションを得た
-- シンボルアートテクスチャおよびシンボルIDマッピングは [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0) をベースにしています。詳細は [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) をご覧ください。
+- シンボルアートテクスチャおよびシンボルIDマッピングは [OpenSAE](https://github.com/kodemum/OpenSAE) (`Copyright (c) 2024 kodemum`, GPL-3.0) をベースにしています。
