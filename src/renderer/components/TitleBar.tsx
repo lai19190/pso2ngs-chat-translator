@@ -53,14 +53,19 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
       label: isPaused ? t('TitleBar.resumeTranslation') : t('TitleBar.pauseTranslation'),
       icon: isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />,
       onClick: onClickPause,
-      className: isPaused ? 'bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 hover:text-amber-100' : undefined
+      className: isPaused
+        ? 'border-amber-400/45 bg-amber-500/35 text-amber-100 hover:border-amber-300/60 hover:bg-amber-500/50 hover:text-white'
+        : undefined
     },
     {
       key: 'settings',
       label: t('TitleBar.settings'),
       icon: <Settings className="h-4 w-4" />,
       onClick: onClickSettings,
-      className: content === MainWindowContent.SETTINGS ? 'bg-blue-400/25 text-white hover:bg-blue-400/35' : undefined
+      className:
+        content === MainWindowContent.SETTINGS
+          ? 'border-blue-400/55 bg-blue-500/40 text-white hover:border-blue-300/70 hover:bg-blue-500/55'
+          : undefined
     },
     {
       key: 'minimize',
@@ -73,7 +78,7 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
       label: t('TitleBar.close'),
       icon: <X className="h-4 w-4" />,
       onClick: () => window.api.closeWindow(),
-      className: 'hover:bg-red-500/25 hover:text-red-200'
+      className: 'hover:border-red-400/50 hover:bg-red-500/45 hover:text-white'
     }
   ]
 
@@ -91,7 +96,7 @@ export default function TitleBar({ content, setContent, onSaveSettingToStore }: 
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${action.className ?? ''}`}
+                className={`h-8 w-8 border border-blue-300/25 bg-slate-950/70 text-white hover:border-blue-300/45 hover:bg-slate-900/85 hover:text-white ${action.className ?? ''}`}
                 aria-label={action.label}
                 onClick={action.onClick}
               >
