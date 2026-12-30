@@ -846,6 +846,8 @@
       "966": "St「ゼフェット：お前たちに任せる」",
       "967": "St「ナーデレフ：尊い…」",
       "968": "St「ノロシ：焦り」",
+      "969": "St「ラン：やっほー」",
+      "970": "St「ロッサ：怒り」",
       "973": "St「Rマグ：ハッピーホリデイ」",
       "975": "St「5！ GO！！ BEYOND！！！」",
       "992": "St「新菜：冗談ですか？」",
@@ -1672,7 +1674,19 @@
       "963": "STP: Ilma - Everyone Follow Me",
       "964": "STP: Kukka - You Did It! Nice Work!",
       "965": "STP: Glen - Watch Out",
-      "966": "STP: Zephetto - The Rest Is Up to You"
+      "966": "STP: Zephetto - The Rest Is Up to You",
+      "992": "STP: Wakana - You're Joking, Right?",
+      "993": "STP: Wakana - So It's Not Just Me...!",
+      "994": "STP: Marin - The Ultimate Love",
+      "995": "STP: Marin - Seriously!?",
+      "996": "STP: Marin (Shizuku) - Fr!?",
+      "997": "STP: Marin - Don'tcha Think?",
+      "998": "STP: Marin - Hehehe",
+      "999": "STP: Marin (Arisa) - It's Perfect!",
+      "1000": "STP: Sajuna - Ew, Don't Tell Me How I Feel",
+      "1001": "STP: Sajuna - No!",
+      "1002": "STP: Shinju - Amazing!",
+      "1003": "STP: Shinju - Welcome Back!"
     }
   }
 }
